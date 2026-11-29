@@ -1,0 +1,15 @@
+{
+ "name": "The Nervous System Hike",
+ "short_name": "NS Hike",
+ "description": "The companion app to The Nervous System Hike by Mike on a Hike: the H.I.K.E. Method plus macros, exercise, fasting, meditation, sound and sleep.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#021E3A",
+ "theme_color": "#021E3A",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+ ]
+}
