@@ -1040,7 +1040,7 @@ function toolMove(level){
 }
 const PREP={
  sauna:{n:'Kindle: heat',cls:'heat',mins:[5,10,15,20],def:10,checks:['I’m well hydrated and have water with me','No alcohol today before or during','I feel well: no dizziness, fever or chest symptoms','Someone knows I’m in the heat','I’ll breathe slowly through my nose, and ease off if my breathing turns fast or shallow'],info:'From Chapter 17: start around 10 minutes at a moderate temperature, breathing slowly through your nose the whole time, and work up to 15–20 minutes, 3 or 4 times a week. No sauna? A hot bath or steam room gives a similar, milder signal. Get out right away at the first sign of dizziness, nausea, a pounding headache or confusion. Drink water before you feel thirsty; thirst tells you what already happened.',cues:['Slow nasal breathing. In 4, out 6.','Sit lower if it feels too intense.','Notice the heat without fighting it.','Breath getting fast? That’s your signal to ease off.']},
- cold:{n:'Ice: cold',cls:'cold',mins:[0.25,0.33,0.5,1,1.5,2,3],def:0.33,checks:['I’m not alone if this is a plunge or open water','My face and head will stay out of the water','No hyperventilating or breath-holding before or in the water','I’ll get out if my breathing spirals, or I feel dizzy, confused or numb'],info:'From Chapter 18. Phase 1: 10–30 seconds of cold at the end of a shower, only to take the panic out of it. Phase 2, once that feels easy, not just survivable: stretch toward 90 seconds and stay calm inside steady discomfort. Phase 3, only once you’re stable in both: a plunge or longer immersion. Enter slowly: the cold-shock gasp can be 2–3 liters and peaks in the first 30 seconds. Lifting for strength? Keep cold several hours away from the workout. The goal is calm, not minutes.',cues:['Long, slow exhales through the gasp.','Relax your shoulders and jaw.','Composure, not minutes.','You are safe. Breathe out longer than in.']}
+ cold:{n:'Ice: cold',cls:'cold',mins:[0.25,1/3,0.5,1,1.5,2,3],def:1/3,checks:['I’m not alone if this is a plunge or open water','My face and head will stay out of the water','No hyperventilating or breath-holding before or in the water','I’ll get out if my breathing spirals, or I feel dizzy, confused or numb'],info:'From Chapter 18. Phase 1: 10–30 seconds of cold at the end of a shower, only to take the panic out of it. Phase 2, once that feels easy, not just survivable: stretch toward 90 seconds and stay calm inside steady discomfort. Phase 3, only once you’re stable in both: a plunge or longer immersion. Enter slowly: the cold-shock gasp can be 2–3 liters and peaks in the first 30 seconds. Lifting for strength? Keep cold several hours away from the workout. The goal is calm, not minutes.',cues:['Long, slow exhales through the gasp.','Relax your shoulders and jaw.','Composure, not minutes.','You are safe. Breathe out longer than in.']}
 };
 const durL=x=>x<1?Math.round(x*60)+' sec':x+' min';
 function toolHeatCold(kind,mins){
@@ -1051,12 +1051,12 @@ function toolHeatCold(kind,mins){
  <div class="card">${P.checks.map((x,i)=>`<label class="tick"><input type="checkbox" class="prep" data-i="${i}"><span>${esc(x)}</span></label>`).join('')}</div>
  <div class="chips">${P.mins.map(x=>`<button class="chip ${x===mins?'on':''}" data-act="hcmin" data-k="${kind}" data-m="${x}">${durL(x)}</button>`).join('')}</div>
  <div class="stage" style="min-height:240px"><div class="orb ${P.cls}" id="orb" style="transform:scale(.6)"></div></div>
- <div class="big" id="clk">${fmt(mins*60)}</div><div class="cue" id="cue">Tick every safety check to start.</div>
+ <div class="big" id="clk">${fmt(Math.round(mins*60))}</div><div class="cue" id="cue">Tick every safety check to start.</div>
  <div class="row" style="justify-content:center"><button class="btn sun" id="go" data-act="hcstart" data-k="${kind}" data-m="${mins}" disabled>Start timer</button></div>`);
  document.querySelectorAll('.prep').forEach(x=>x.onchange=()=>{$('#go').disabled=![...document.querySelectorAll('.prep')].every(y=>y.checked)});
 }
 function runHeatCold(kind,mins){
- const P=PREP[kind],total=mins*60,start=Date.now(),clk=$('#clk'),cue=$('#cue'),orb=$('#orb');let lc=-1;
+ const P=PREP[kind],total=Math.round(mins*60),start=Date.now(),clk=$('#clk'),cue=$('#cue'),orb=$('#orb');let lc=-1;
  chime(kind==='sauna'?440:880);$('#go').outerHTML=`<button class="btn ghost" data-act="close">I’m out early</button>`;
  stopT();T={iv:setInterval(()=>{const el=(Date.now()-start)/1000;
   if(el>=total){stopT();chime(660);cue.textContent=kind==='sauna'?'Time. Step out slowly, cool down gradually, drink water.':'Time. Out you come: dry off, layer up, rewarm gradually with movement.';clk.textContent='0:00';finish(kind);return}
