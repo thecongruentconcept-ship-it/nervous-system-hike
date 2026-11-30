@@ -546,8 +546,8 @@ function saveHealth(){
 /* ---------- accounts + cloud sync (Google Firebase: Auth + Realtime Database, plain REST) ----------
    Local-first: everything still saves on the device; when signed in, the same data is copied to the
    reader's account and pulled down on any other device. Hidden until both values below are filled in. */
-const FB_KEY='';   // Firebase web API key (public by design; the database rules protect each reader's data)
-const FB_DB='';    // Realtime Database URL, e.g. https://nervous-system-hike-default-rtdb.firebaseio.com
+const FB_KEY='AIzaSyDaQUGylc1_X63kp-Lnm5PmodXz4i-S91s';   // Firebase web API key (public by design; the database rules protect each reader's data)
+const FB_DB='https://the-nervous-system-hike-default-rtdb.firebaseio.com';    // Realtime Database URL, e.g. https://nervous-system-hike-default-rtdb.firebaseio.com
 function cloudOn(){return ONWEB&&!!(FB_KEY&&FB_DB)}
 const SYNC={sess:LS.get('nsh_sess',null),meta:{dirty:false,localT:0,cloudT:0,...LS.get('nsh_sync',{})},pushT:null,busy:false,last:0,err:'',lastEmail:LS.get('nsh_email','')};
 function saveMeta(){LS.set('nsh_sync',SYNC.meta)}
