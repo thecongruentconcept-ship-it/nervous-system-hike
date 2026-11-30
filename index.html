@@ -106,7 +106,7 @@ details.ev ul{padding-left:18px;margin:8px 0}details.ev li{margin:6px 0}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .burst{animation:burst .5s ease-out}@keyframes burst{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.burst{animation:none}.orb{transition:none!important}.bar i{transition:none}}
-input[type=text]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font-size:16px}
+input[type=text],input[type=email],input[type=password]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font-size:16px}
 label.tick{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
 label.tick:first-of-type{border-top:0}label.tick input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--pine2)}
 .swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent}.swatch.on{border-color:var(--ink)}
@@ -534,14 +534,175 @@ function curMeal(){if(S.meal)return S.meal;const h=new Date().getHours();return 
 /* ---------- persistence ---------- */
 let saveT=null,healthT=null;
 function saveMe(){
- if(S.mode==='local'){LS.set('ft_me',S.me);askPersist();S.members={local:S.me};return}
+ if(S.mode==='local'){LS.set('ft_me',S.me);askPersist();markDirty();S.members={local:S.me};return}
  S.members[S.uid]=clone(S.me);S.pendingSave=true;clearTimeout(saveT);
  saveT=setTimeout(()=>{const body=clone(S.me);S.saving=S.saving.then(()=>S.db.doc('members/'+S.uid).set(body)).then(()=>{S.pendingSave=false}).catch(e=>{S.pendingSave=false;if(e&&e.code==='invalid_argument'){S.canWrite=false;render()}else toast('Couldn’t save just now. It will retry on your next check-in.')})},500);
 }
 function saveHealth(){
- if(S.mode==='local'){LS.set('ft_health',S.health);return}
+ if(S.mode==='local'){LS.set('ft_health',S.health);markDirty();return}
  clearTimeout(healthT);healthT=setTimeout(()=>{const body=clone(S.health);S.db.doc('data/users/'+S.uid+'/health').set(body).catch(()=>{})},600);
 }
+
+/* ---------- accounts + cloud sync (Google Firebase: Auth + Realtime Database, plain REST) ----------
+   Local-first: everything still saves on the device; when signed in, the same data is copied to the
+   reader's account and pulled down on any other device. Hidden until both values below are filled in. */
+const FB_KEY='';   // Firebase web API key (public by design; the database rules protect each reader's data)
+const FB_DB='';    // Realtime Database URL, e.g. https://nervous-system-hike-default-rtdb.firebaseio.com
+function cloudOn(){return ONWEB&&!!(FB_KEY&&FB_DB)}
+const SYNC={sess:LS.get('nsh_sess',null),meta:{dirty:false,localT:0,cloudT:0,...LS.get('nsh_sync',{})},pushT:null,busy:false,last:0,err:'',lastEmail:LS.get('nsh_email','')};
+function saveMeta(){LS.set('nsh_sync',SYNC.meta)}
+function signedIn(){return cloudOn()&&!!(SYNC.sess&&SYNC.sess.refresh)}
+function setSess(o){SYNC.sess=o;LS.set('nsh_sess',o);if(o&&o.email){SYNC.lastEmail=o.email;LS.set('nsh_email',o.email)}}
+async function api(url,body,form){
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(body).toString():JSON.stringify(body)})}catch{throw {net:true}}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw {status:r.status,code:String((j.error&&(j.error.message||j.error))||('HTTP_'+r.status))};
+ return j;
+}
+const ID=m=>`https://identitytoolkit.googleapis.com/v1/accounts:${m}?key=${FB_KEY}`;
+function sessFrom(j){return {uid:j.localId||j.user_id,email:(j.email||SYNC.sess?.email||'').toLowerCase(),token:j.idToken||j.id_token,refresh:j.refreshToken||j.refresh_token,exp:Date.now()+(+(j.expiresIn||j.expires_in||3600))*1000}}
+let refreshing=null;
+async function idToken(force){
+ const s=SYNC.sess;if(!s)return null;
+ if(!force&&s.exp>Date.now()+60000)return s.token;
+ if(!refreshing)refreshing=(async()=>{
+  try{const j=await api(`https://securetoken.googleapis.com/v1/token?key=${FB_KEY}`,{grant_type:'refresh_token',refresh_token:s.refresh},true);setSess({...sessFrom(j),email:s.email});return SYNC.sess.token}
+  catch(e){if(!e.net){setSess(null);SYNC.err='expired';softRender()}return null}
+  finally{refreshing=null}})();
+ return refreshing;
+}
+async function db(method,body,retried){
+ const tok=await idToken();if(!tok)throw {status:401};
+ let r;try{r=await fetch(`${FB_DB.replace(/\/$/,'')}/users/${SYNC.sess.uid}.json?auth=${encodeURIComponent(tok)}`,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)})}catch{throw {net:true}}
+ if(r.status===401&&!retried){await idToken(true);return db(method,body,true)}
+ if(!r.ok)throw {status:r.status};
+ return r.json().catch(()=>null);
+}
+function markDirty(){if(!ONWEB)return;SYNC.meta.dirty=true;SYNC.meta.localT=Date.now();saveMeta();schedulePush()}
+function schedulePush(ms=1500){if(!signedIn())return;clearTimeout(SYNC.pushT);SYNC.pushT=setTimeout(push,ms)}
+async function push(){
+ if(!signedIn()||!S.me||!SYNC.meta.dirty)return;
+ if(SYNC.busy){schedulePush(1500);return}
+ SYNC.busy=true;const t=SYNC.meta.localT||Date.now();
+ try{await db('PUT',{v:1,t,me:JSON.stringify(S.me),health:JSON.stringify(S.health)});
+  if(SYNC.meta.localT===t)SYNC.meta.dirty=false;SYNC.meta.cloudT=t;saveMeta();SYNC.last=Date.now();SYNC.err=''}
+ catch(e){SYNC.err=e.net?'offline':(SYNC.err==='expired'?'expired':'save')}
+ finally{SYNC.busy=false;if(SYNC.meta.dirty&&!SYNC.err)schedulePush(1500)}
+ if(view()==='me')softRender();
+}
+function applyRow(row){
+ let me,health;try{me=JSON.parse(row.me);health=JSON.parse(row.health||'{}')}catch{return false}
+ if(S.me&&JSON.stringify(S.me)!==row.me)IDB.set('ft_prev',{me:clone(S.me),health:clone(S.health),t:Date.now()});
+ S.me=me;if(S.me.wk?.k!==wkKey())S.me.wk={k:wkKey(),xp:0};
+ S.health={conds:{},food:{},log:{},body:{},my:[],...health};S.members={local:S.me};
+ LS.set('ft_me',S.me);LS.set('ft_health',S.health);
+ const ct=+row.t||Date.now();SYNC.meta={dirty:false,localT:ct,cloudT:ct};saveMeta();return true;
+}
+async function pull(opt={}){
+ if(!signedIn())return 'off';
+ let row;try{row=await db('GET')}catch(e){SYNC.err=e.net?'offline':(SYNC.err==='expired'?'expired':'load');return 'err'}
+ SYNC.err='';SYNC.last=Date.now();
+ if(!row||!row.me){if(S.me){SYNC.meta.dirty=true;if(!SYNC.meta.localT)SYNC.meta.localT=Date.now();saveMeta();await push()}return 'empty'}
+ const ct=+row.t||0;
+ if(opt.signin&&S.me&&row.me!==JSON.stringify(S.me))return {conflict:row};
+ if(!S.me||ct>(SYNC.meta.localT||0))return applyRow(row)?'applied':'err';
+ if(SYNC.meta.dirty||ct<SYNC.meta.localT){SYNC.meta.dirty=true;saveMeta();await push()}
+ return 'same';
+}
+function softRender(){if(!$('#sheet').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()}
+let lastPull=0;
+async function syncNow(force){
+ if(!signedIn())return;
+ if(SYNC.meta.dirty)await push();
+ if(force||Date.now()-lastPull>15000){lastPull=Date.now();const r=await pull();if(r==='applied'||view()==='me')softRender()}
+}
+document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(document.visibilityState==='visible')syncNow();else if(SYNC.meta.dirty){clearTimeout(SYNC.pushT);push()}});
+window.addEventListener('online',()=>syncNow(true));
+function clearLocal(){
+ try{['ft_me','ft_health','ft_note'].forEach(k=>localStorage.removeItem(k))}catch{}
+ ['ft_me','ft_health','ft_prev'].forEach(k=>IDB.set(k,null));
+ S.me=null;S.health={conds:{},food:{},log:{},body:{},my:[]};S.members={};S.note=null;SYNC.meta={dirty:false,localT:0,cloudT:0};saveMeta();
+}
+function authErr(e,mode){
+ if(e.net)return 'No connection. Check your internet and try again.';
+ const c=e.code||'';
+ if(/EMAIL_EXISTS/.test(c))return 'There’s already an account with that email. Sign in instead.';
+ if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c))return 'That email and password don’t match. Try again, or tap “Forgot password?”.';
+ if(/INVALID_EMAIL/.test(c))return 'That email address doesn’t look right.';
+ if(/WEAK_PASSWORD/.test(c))return 'Pick a stronger password: at least 8 characters.';
+ if(/TOO_MANY_ATTEMPTS/.test(c))return 'Too many tries. Wait a few minutes and try again.';
+ if(/USER_DISABLED/.test(c))return 'This account has been turned off.';
+ if(/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(c))return 'Accounts aren’t switched on yet. Please try again later.';
+ return 'Something went wrong. Please try again.';
+}
+const AUTH_T={in:'Sign in',up:'Create your free account',forgot:'Reset your password',del:'Delete your account'};
+function authSheet(mode='in',msg='',ok=false){
+ const lead={in:'Welcome back. Sign in and your progress comes with you.',up:'Your progress saves to your account and follows you to any phone or computer. Nothing is lost if your phone dies.',forgot:'Enter your account email and we’ll send you a link to set a new password.',del:'This permanently deletes your account and everything saved in it: your profile, streaks, logs, journal and health details. It can’t be undone. Enter your password to confirm.'}[mode];
+ openSheet(`<div class="spread"><h2>${AUTH_T[mode]}</h2><button class="btn ghost" data-act="close">Close</button></div>
+ <p class="small mute" style="margin:0">${lead}</p>
+ <div class="card" style="margin:0">
+  ${mode==='del'?`<p class="small" style="margin:0 0 8px">Account: <b>${esc(SYNC.sess?.email||'')}</b></p>`:`<label class="lbl">Email<input type="email" id="auEmail" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(SYNC.lastEmail||'')}"></label>`}
+  ${mode!=='forgot'?`<label class="lbl" style="margin-top:10px">Password<input type="password" id="auPw" autocomplete="${mode==='up'?'new-password':'current-password'}"></label>${mode==='up'?'<p class="small mute" style="margin:6px 0 0">At least 8 characters.</p>':''}`:''}
+  <div id="auMsg" class="${ok?'banner':'note'}" style="margin:10px 0 0;${msg?'':'display:none'}" role="status">${esc(msg)}</div>
+  <button class="btn ${mode==='del'?'':'sun'}" style="width:100%;margin-top:12px;${mode==='del'?'background:#b3261e;color:#fff':''}" data-act="au-go" data-m="${mode}" id="auGo">${{in:'Sign in',up:'Create account',forgot:'Send reset link',del:'Delete my account and data'}[mode]}</button>
+ </div>
+ ${mode==='in'?`<div class="row"><button class="btn ghost" data-act="au-open" data-m="up">Create an account</button><button class="btn ghost" data-act="au-open" data-m="forgot">Forgot password?</button></div>`:''}
+ ${mode==='up'?`<button class="btn ghost" data-act="au-open" data-m="in">I already have an account</button><p class="small mute" style="margin:0">Your entries are stored securely with Google Firebase so they can sync. Only you can read them. You can delete your account and all of its data anytime from the Me page.</p>`:''}
+ ${mode==='forgot'?`<button class="btn ghost" data-act="au-open" data-m="in">Back to sign in</button>`:''}`);
+ setTimeout(()=>{const f=(mode==='del'||(SYNC.lastEmail&&mode==='in'))?$('#auPw'):$('#auEmail');if(f)f.focus()},60);
+}
+function authMsg(t,ok){const m=$('#auMsg');if(!m)return;m.textContent=t;m.className=ok?'banner':'note';m.style.display=''}
+function authBusy(on,mode){const b=$('#auGo');if(!b)return;b.disabled=on;b.textContent=on?'One moment…':{in:'Sign in',up:'Create account',forgot:'Send reset link',del:'Delete my account and data'}[mode]}
+async function authGo(mode){
+ const email=mode==='del'?SYNC.sess?.email:(($('#auEmail')||{}).value||'').trim().toLowerCase(),pw=($('#auPw')||{}).value||'';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email||''))return authMsg('Enter your email address.');
+ if(mode!=='forgot'&&!pw)return authMsg('Enter your password.');
+ if(mode==='up'&&pw.length<8)return authMsg('Pick a password with at least 8 characters.');
+ authBusy(true,mode);
+ try{
+  if(mode==='forgot'){await api(ID('sendOobCode'),{requestType:'PASSWORD_RESET',email});SYNC.lastEmail=email;LS.set('nsh_email',email);authBusy(false,mode);return authMsg('If there’s an account for that email, a reset link is on its way. Check your inbox (and spam), set a new password, then come back and sign in.',true)}
+  const j=await api(ID(mode==='up'?'signUp':'signInWithPassword'),{email,password:pw,returnSecureToken:true});
+  if(mode==='del'){
+   setSess({...sessFrom(j),email});
+   try{await db('DELETE')}catch(e){if(e.net)throw e}
+   await api(ID('delete'),{idToken:SYNC.sess.token});
+   clearLocal();setSess(null);SYNC.err='';closeSheet();toast('Your account and its data are deleted.');return;
+  }
+  setSess({...sessFrom(j),email});SYNC.err='';
+  const r=await pull({signin:true});askPersist();
+  if(r&&r.conflict)return conflictSheet(r.conflict);
+  closeSheet();
+  toast(r==='applied'?'Signed in. Your progress is here.':S.me?(mode==='up'?'Account created. Your progress is saved to it.':'Signed in. Your progress is saved to your account.'):'Signed in. Now tell us your name.');
+ }catch(e){authBusy(false,mode);authMsg(authErr(e,mode))}
+}
+function conflictSheet(row){
+ let cm={};try{cm=JSON.parse(row.me)}catch{}
+ const d=m=>`<b>${esc(m.name||'Hiker')}</b> · Level ${levelOf(m.xp||0)} · ${m.xp||0} XP`;
+ SYNC.conflict=row;
+ openSheet(`<h2>Which progress should we keep?</h2><p class="small mute" style="margin:0">This device and your account both have progress saved, and they’re different.</p>
+ <div class="card" style="margin:0"><h3>Your account</h3><p class="small" style="margin:6px 0 10px">${d(cm)}</p><button class="btn sun" style="width:100%" data-act="au-keep" data-k="cloud">Keep my account’s progress</button></div>
+ <div class="card" style="margin:0"><h3>This device</h3><p class="small" style="margin:6px 0 10px">${d(S.me)}</p><button class="btn alt" style="width:100%" data-act="au-keep" data-k="local">Keep this device’s progress</button></div>
+ <p class="small mute" style="margin:0">Whichever you don’t keep is saved as a copy on this device, just in case.</p>`);
+}
+async function keepChoice(k){
+ const row=SYNC.conflict;SYNC.conflict=null;if(!row)return closeSheet();
+ if(k==='cloud'){applyRow(row);closeSheet();toast('Signed in. Your account’s progress is here.')}
+ else{try{IDB.set('ft_prev',{me:JSON.parse(row.me),health:JSON.parse(row.health||'{}'),t:Date.now(),from:'account'})}catch{}
+  SYNC.meta.dirty=true;SYNC.meta.localT=Date.now();saveMeta();closeSheet();await push();toast(SYNC.meta.dirty?'Kept this device’s progress. It will sync when you’re online.':'Kept this device’s progress and saved it to your account.')}
+}
+async function signOut(){
+ if(SYNC.meta.dirty){await push();if(SYNC.meta.dirty){toast('Your latest changes haven’t saved yet. Get online, then sign out.');return}}
+ clearLocal();setSess(null);SYNC.err='';location.hash='today';render();toast('Signed out. Your progress is safe in your account.');
+}
+function accountCard(){
+ if(!cloudOn())return '';
+ if(!signedIn()){const ex=SYNC.err==='expired';return `<div class="card pinned"><h3>${ex?'Please sign in again':'Keep your progress safe'}</h3><p class="small" style="margin:6px 0 10px">${ex?'You were signed out. Sign in again to keep syncing. Nothing on this device has been lost.':'Right now your progress lives only on this device. Create a free account and it follows you to any phone or computer, and nothing is lost if your phone dies.'}</p><div class="row">${ex?'':'<button class="btn sun" data-act="au-open" data-m="up">Create free account</button>'}<button class="btn ${ex?'sun':'ghost'}" data-act="au-open" data-m="in">Sign in</button></div></div>`}
+ const st=SYNC.err==='offline'?'Offline. Your changes are saved on this device and will sync when you’re back online.':SYNC.err?'Couldn’t sync just now. It will try again.':SYNC.meta.dirty||SYNC.busy?'Saving…':SYNC.last?'All changes saved to your account · '+ago(SYNC.last):'Saved to your account';
+ return `<div class="card"><h3>Account</h3><p class="small" style="margin:6px 0 2px">Signed in as <b>${esc(SYNC.sess.email||'')}</b></p><p class="small mute" style="margin:0 0 10px">${st}</p><div class="row"><button class="btn alt" data-act="au-out">Sign out</button><button class="btn ghost" data-act="au-open" data-m="del">Delete account</button></div></div>`;
+}
+addEventListener('click',e=>{const b=e.target.closest('[data-act^="au-"]');if(!b)return;const a=b.dataset.act;
+ if(a==='au-open')authSheet(b.dataset.m);else if(a==='au-go')authGo(b.dataset.m);else if(a==='au-out')signOut();else if(a==='au-keep')keepChoice(b.dataset.k);else if(a==='au-acctx'){LS.set('nsh_acctx',Date.now());render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&/^au(Email|Pw)$/.test(e.target.id)){e.preventDefault();const g=$('#auGo');if(g&&!g.disabled)g.click()}});
 
 /* ---------- game actions ---------- */
 function award(id,on){
@@ -627,11 +788,17 @@ function saveWarn(){
  if(!ONWEB)return '';
  if(!STORE_OK)return `<div class="note" style="margin:12px 16px 0" role="alert"><b>This browser is blocking the app from saving.</b> That’s why it asks for your info every time you open it. To fix it: if you’re in a Private tab, switch to a normal tab. On iPhone, open Settings → Apps → Safari and turn off <b>Block All Cookies</b>. Then reopen the app.</div>`;
  if(ENV.inApp)return `<div class="note" style="margin:12px 16px 0" role="alert"><b>You’re inside another app’s browser</b> (Instagram, Facebook, Messages or similar). What you enter here won’t be here next time. Tap the ••• or share button and choose <b>Open in Safari</b> (or Open in browser), then add the app to your Home Screen.</div>`;
- if(ENV.ios&&!ENV.standalone&&!LS.get('nsh_a2hsx',0))return `<div class="banner" style="display:block"><b>Keep your progress safe:</b> add the app to your Home Screen and always open it from that icon. Safari can erase a website’s saved data if you go 7 days without visiting, and links opened from other apps don’t share it. In Safari tap <b>Share → Add to Home Screen</b>. The icon starts fresh, so if you’ve already set up here, download a backup from the Me page first and restore it in the icon. <button class="go" style="margin-top:8px" data-act="a2hsx">Got it</button></div>`;
+ if(ENV.ios&&!ENV.standalone&&!LS.get('nsh_a2hsx',0)&&!signedIn()&&!cloudOn())return `<div class="banner" style="display:block"><b>Keep your progress safe:</b> add the app to your Home Screen and always open it from that icon. Safari can erase a website’s saved data if you go 7 days without visiting, and links opened from other apps don’t share it. In Safari tap <b>Share → Add to Home Screen</b>. The icon starts fresh, so if you’ve already set up here, download a backup from the Me page first and restore it in the icon. <button class="go" style="margin-top:8px" data-act="a2hsx">Got it</button></div>`;
+ if(ENV.ios&&!ENV.standalone&&!LS.get('nsh_a2hsx',0)&&cloudOn())return `<div class="banner" style="display:block"><b>Tip:</b> add the app to your Home Screen so it opens like any other app. In Safari tap <b>Share → Add to Home Screen</b>.${signedIn()?' Sign in there and your progress comes with you.':''} <button class="go" style="margin-top:8px" data-act="a2hsx">Got it</button></div>`;
  return '';
 }
 function banner(){
  const w=saveWarn();if(w)return w;
+ if(cloudOn()&&S.mode==='local'&&!S.loading){
+  if(signedIn())return SYNC.err==='offline'?`<div class="banner">Offline. Your changes are saved on this device and will sync when you’re back online.</div>`:'';
+  if(SYNC.err==='expired')return `<div class="note" style="margin:12px 16px 0">You were signed out. <button class="go" data-act="au-open" data-m="in">Sign in again</button> to keep syncing.</div>`;
+  return (view()==='me'||Date.now()-(+LS.get('nsh_acctx',0))<3*864e5)?'':`<div class="banner"><div>Your progress is only on this device. Create a free account so it follows you and is never lost.</div><div class="row" style="margin-top:8px"><button class="go" data-act="au-open" data-m="up">Create free account</button><button class="go" data-act="au-acctx">Not now</button></div></div>`;
+ }
  if(S.mode==='local'&&!S.loading)return ONWEB?(LS.get('nsh_bannerx',0)?'':`<div class="banner spread"><span>Everything you enter stays private on this device. Nothing is sent anywhere. Back it up from the Me page.</span><button class="go" data-act="bannerx" aria-label="Dismiss">OK</button></div>`):`<div class="banner">Solo mode: your progress saves on this phone only. Crew sync works when you open a shared link signed in to Claude.</div>`;
  if(!S.canWrite)return `<div class="note" style="margin:12px 16px 0">You can see your crew but can’t save yet. Ask whoever invited you to give you “Can edit” access.</div>`;
  return '';
@@ -901,6 +1068,7 @@ function vMe(){
  const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d),L=(h.log||{})[k],M=L&&MOODS.find(x=>x[0]===L.mood);return `<div>${['S','M','T','W','T','F','S'][d.getDay()]}<i style="background:${M?M[2]:'var(--line)'}" title="${M?M[1]:'No check-in'}"></i>${L&&L.pain&&L.pain!=='None'?esc(L.pain[0]):''}</div>`}).join('');
  const opt=(v,cur)=>`value="${v}" ${String(v)===String(cur)?'selected':''}`;
  return `${header()}${banner()}<div class="sec"><h1 style="margin:4px 0 12px">Me</h1>
+ ${accountCard()}
  <div class="card"><h3>Name and color</h3><div class="row" style="margin-top:10px"><input type="text" id="nm" value="${esc(m.name)}" maxlength="24" aria-label="Display name"><button class="btn" data-act="rename">Save name</button></div>
  <div class="row" style="margin-top:12px">${COLORS.map(cl=>`<button class="swatch ${cl===m.color?'on':''}" style="background:${cl}" data-act="color" data-c="${cl}" aria-label="Color ${cl}"></button>`).join('')}</div></div>
  ${progressCard()}
@@ -947,15 +1115,16 @@ function vMe(){
  <label class="tick"><input type="checkbox" data-act="clear" data-k="clearFast" ${h.clearFast?'checked':''}><span>My doctor has cleared me for fasting</span></label>
  ${gate('sauna')||gate('cold')||gate('fast')?`<div class="note">${[gate('sauna')?'Kindle (heat)':'',gate('cold')?'Ice (cold)':'',gate('fast')?'Fasting':''].filter(Boolean).join(', ')} locked for safety. Ask your doctor, then tick clearance above.</div>`:''}</div>
  <div class="card"><h3>My quests</h3><p class="small mute" style="margin:6px 0 8px">Hide any quest that doesn’t fit you right now. You can bring it back anytime.</p><div class="chips">${Q.map(q=>{const on=!(m.hidden||[]).includes(q.id);return `<button class="chip ${on?'on':''}" data-act="hide" data-id="${q.id}" aria-pressed="${on}">${esc(qn(q))}</button>`}).join('')}</div></div>
- ${ONWEB?` <div class="card"><h3>Back up your data</h3><p class="small mute" style="margin:6px 0 10px">${ONWEB?'Your data lives only in this browser on this device. Clearing browser data or switching phones erases it, so save a backup file now and then.':'Save a copy of your data as a file.'}</p><div class="row"><button class="btn" data-act="backup">Download backup</button><label class="btn alt" style="display:inline-flex;align-items:center;cursor:pointer">Restore from file<input type="file" id="restore" accept="application/json,.json" style="display:none"></label></div></div>`:''}
+ ${ONWEB?` <div class="card"><h3>Back up your data</h3><p class="small mute" style="margin:6px 0 10px">${signedIn()?'Your progress syncs to your account. You can also keep a copy as a file.':ONWEB?'Your data lives only in this browser on this device. Clearing browser data or switching phones erases it, so save a backup file now and then.':'Save a copy of your data as a file.'}</p><div class="row"><button class="btn" data-act="backup">Download backup</button><label class="btn alt" style="display:inline-flex;align-items:center;cursor:pointer">Restore from file<input type="file" id="restore" accept="application/json,.json" style="display:none"></label></div></div>`:''}
  ${ONWEB?'':`<div class="card"><h3>Your crew</h3>${S.mode==='family'?`<p class="small" style="margin:6px 0 0">You’re synced with your crew. ${Object.keys(S.members).length} ${Object.keys(S.members).length===1?'person has':'people have'} joined.</p>`:`<p class="small" style="margin:6px 0 0">Solo mode. Everything works on your own; open a shared crew link signed in to Claude to climb with others.</p>`}
  ${S.isOwner?`<p class="small mute" style="margin:8px 0 0"><b>For the organizer:</b> to add someone to this crew, open this page in Claude, tap Share, type their email, choose “Can edit” so they can save progress, and tap Invite. They need a free Claude account under that same email. You can invite up to 50 people.</p>`:`<p class="small mute" style="margin:8px 0 0">Know someone who should be on the trail with you? Ask the organizer to invite them.</p>`}
  </div>`}`;
 }
 function onboarding(){
  return `${saveWarn()}<div class="sec" style="padding-top:calc(24px + env(safe-area-inset-top))"><div class="trail" style="height:200px">${trailSVG()}</div>
- <div class="hero-t" style="margin-top:18px">The companion app to the book</div><h1 style="margin:4px 0 6px">The Nervous System Hike</h1><p style="margin:0 0 16px"><b>Hike. Ice. Kindle. Exhale.</b> Plus food, fasting, meditation, sound and sleep, one deliberate dose at a time. There’s a place on this trail for you, exactly as you are today. ${ONWEB?'Private and free. Everything stays on your device.':'Climb solo or with your own crew.'}</p>
- <div class="card"><h3>What should we call you?</h3><input type="text" id="obn" placeholder="Your name or nickname" maxlength="24" aria-label="Your name" style="margin-top:10px">
+ <div class="hero-t" style="margin-top:18px">The companion app to the book</div><h1 style="margin:4px 0 6px">The Nervous System Hike</h1><p style="margin:0 0 16px"><b>Hike. Ice. Kindle. Exhale.</b> Plus food, fasting, meditation, sound and sleep, one deliberate dose at a time. There’s a place on this trail for you, exactly as you are today. ${cloudOn()?'Free. Create an account and your progress follows you to every device.':ONWEB?'Private and free. Everything stays on your device.':'Climb solo or with your own crew.'}</p>
+ ${cloudOn()?`<div class="card"><h3>Already have an account?</h3><p class="small mute" style="margin:6px 0 10px">Sign in and pick up right where you left off, on any phone or computer.</p><button class="btn alt" style="width:100%" data-act="au-open" data-m="in">Sign in</button></div>`:''}
+ <div class="card"><h3>${cloudOn()?'New here? What should we call you?':'What should we call you?'}</h3><input type="text" id="obn" placeholder="Your name or nickname" maxlength="24" aria-label="Your name" style="margin-top:10px">
  <div class="row" style="margin-top:12px">${COLORS.map((cl,i)=>`<button class="swatch ${i===0?'on':''}" style="background:${cl}" data-act="obc" data-c="${cl}" aria-label="Color ${cl}"></button>`).join('')}</div>
  <label class="lbl" style="margin-top:14px">Why are you joining? Optional<textarea id="obwhy" maxlength="140" placeholder="e.g. To feel strong again"></textarea></label>
  <button class="btn sun" style="width:100%;margin-top:14px" data-act="join">Start my hike</button></div>
@@ -1370,7 +1539,10 @@ async function bootLocal(){
  else{IDB.set('ft_me',clone(S.me));IDB.set('ft_health',clone(S.health))}
  if(S.me)askPersist();
  if(S.me&&S.me.wk?.k!==wkKey())S.me.wk={k:wkKey(),xp:0};
- S.members=S.me?{local:S.me}:{};S.loading=false;render();
+ S.members=S.me?{local:S.me}:{};
+ if(signedIn()&&!S.me){await Promise.race([pull(),new Promise(r=>setTimeout(r,8000))]);S.members=S.me?{local:S.me}:{}}
+ S.loading=false;render();
+ if(signedIn()&&S.me){lastPull=0;syncNow()}
 }
 async function boot(){
  render();
