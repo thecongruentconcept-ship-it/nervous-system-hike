@@ -195,7 +195,20 @@ const dayIdx=()=>Math.floor(Date.parse(dk()+'T12:00:00')/864e5);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const ini=n=>(String(n||'?').trim()[0]||'?').toUpperCase();
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';return Math.round(h/24)+'d ago'};
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* Storage: localStorage first, mirrored to IndexedDB so a wiped or blocked localStorage can be recovered. */
+const IDB={db:null,open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('nsh',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.db},
+ async set(k,v){try{const db=await this.open();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch{}},
+ async get(k){try{const db=await this.open();return await new Promise(res=>{const t=db.transaction('kv','readonly'),q=t.objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>res(null)})}catch{return null}}};
+const STORE_OK=(()=>{try{const k='nsh_probe',v=String(Date.now());localStorage.setItem(k,v);const ok=localStorage.getItem(k)===v;localStorage.removeItem(k);return ok}catch{return false}})();
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(/^ft_/.test(k))IDB.set(k,clone(v))}};
+const UA=navigator.userAgent||'';
+const ENV={
+ ios:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),
+ inApp:/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|LinkedInApp|Pinterest|Twitter|GSA\//.test(UA),
+ standalone:(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true
+};
+let persistAsked=false;
+function askPersist(){if(persistAsked)return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}}
 
 /* ---------- content ---------- */
 const COLORS=['#2d5288','#2f80c8','#2f6b48','#f2692e','#9b4dca','#d6336c','#b8860b','#0f8a8a','#6b5b3e','#c2410c','#3949ab'];
@@ -521,7 +534,7 @@ function curMeal(){if(S.meal)return S.meal;const h=new Date().getHours();return 
 /* ---------- persistence ---------- */
 let saveT=null,healthT=null;
 function saveMe(){
- if(S.mode==='local'){LS.set('ft_me',S.me);S.members={local:S.me};return}
+ if(S.mode==='local'){LS.set('ft_me',S.me);askPersist();S.members={local:S.me};return}
  S.members[S.uid]=clone(S.me);S.pendingSave=true;clearTimeout(saveT);
  saveT=setTimeout(()=>{const body=clone(S.me);S.saving=S.saving.then(()=>S.db.doc('members/'+S.uid).set(body)).then(()=>{S.pendingSave=false}).catch(e=>{S.pendingSave=false;if(e&&e.code==='invalid_argument'){S.canWrite=false;render()}else toast('Couldn’t save just now. It will retry on your next check-in.')})},500);
 }
@@ -610,7 +623,15 @@ function header(){
  <div class="who"><div class="brandline">The Nervous System Hike</div><div style="font:800 19px Inter,sans-serif">${hello}, ${esc(m.name)}</div><small>${TITLES[Math.min(L,10)-1]} · ${m.xp} XP · ${streakOf(m)}-day streak</small></div>
  <a href="#me" class="avatar" style="background:${esc(m.color)};text-decoration:none" aria-label="My profile">${esc(ini(m.name))}</a></header>`;
 }
+function saveWarn(){
+ if(!ONWEB)return '';
+ if(!STORE_OK)return `<div class="note" style="margin:12px 16px 0" role="alert"><b>This browser is blocking the app from saving.</b> That’s why it asks for your info every time you open it. To fix it: if you’re in a Private tab, switch to a normal tab. On iPhone, open Settings → Apps → Safari and turn off <b>Block All Cookies</b>. Then reopen the app.</div>`;
+ if(ENV.inApp)return `<div class="note" style="margin:12px 16px 0" role="alert"><b>You’re inside another app’s browser</b> (Instagram, Facebook, Messages or similar). What you enter here won’t be here next time. Tap the ••• or share button and choose <b>Open in Safari</b> (or Open in browser), then add the app to your Home Screen.</div>`;
+ if(ENV.ios&&!ENV.standalone&&!LS.get('nsh_a2hsx',0))return `<div class="banner" style="display:block"><b>Keep your progress safe:</b> add the app to your Home Screen and always open it from that icon. Safari can erase a website’s saved data if you go 7 days without visiting, and links opened from other apps don’t share it. In Safari tap <b>Share → Add to Home Screen</b>. The icon starts fresh, so if you’ve already set up here, download a backup from the Me page first and restore it in the icon. <button class="go" style="margin-top:8px" data-act="a2hsx">Got it</button></div>`;
+ return '';
+}
 function banner(){
+ const w=saveWarn();if(w)return w;
  if(S.mode==='local'&&!S.loading)return ONWEB?(LS.get('nsh_bannerx',0)?'':`<div class="banner spread"><span>Everything you enter stays private on this device. Nothing is sent anywhere. Back it up from the Me page.</span><button class="go" data-act="bannerx" aria-label="Dismiss">OK</button></div>`):`<div class="banner">Solo mode: your progress saves on this phone only. Crew sync works when you open a shared link signed in to Claude.</div>`;
  if(!S.canWrite)return `<div class="note" style="margin:12px 16px 0">You can see your crew but can’t save yet. Ask whoever invited you to give you “Can edit” access.</div>`;
  return '';
@@ -932,12 +953,13 @@ function vMe(){
  </div>`}`;
 }
 function onboarding(){
- return `<div class="sec" style="padding-top:calc(24px + env(safe-area-inset-top))"><div class="trail" style="height:200px">${trailSVG()}</div>
+ return `${saveWarn()}<div class="sec" style="padding-top:calc(24px + env(safe-area-inset-top))"><div class="trail" style="height:200px">${trailSVG()}</div>
  <div class="hero-t" style="margin-top:18px">The companion app to the book</div><h1 style="margin:4px 0 6px">The Nervous System Hike</h1><p style="margin:0 0 16px"><b>Hike. Ice. Kindle. Exhale.</b> Plus food, fasting, meditation, sound and sleep, one deliberate dose at a time. There’s a place on this trail for you, exactly as you are today. ${ONWEB?'Private and free. Everything stays on your device.':'Climb solo or with your own crew.'}</p>
  <div class="card"><h3>What should we call you?</h3><input type="text" id="obn" placeholder="Your name or nickname" maxlength="24" aria-label="Your name" style="margin-top:10px">
  <div class="row" style="margin-top:12px">${COLORS.map((cl,i)=>`<button class="swatch ${i===0?'on':''}" style="background:${cl}" data-act="obc" data-c="${cl}" aria-label="Color ${cl}"></button>`).join('')}</div>
  <label class="lbl" style="margin-top:14px">Why are you joining? Optional<textarea id="obwhy" maxlength="140" placeholder="e.g. To feel strong again"></textarea></label>
  <button class="btn sun" style="width:100%;margin-top:14px" data-act="join">Start my hike</button></div>
+ ${ONWEB?`<div class="card"><h3>Set up before?</h3><p class="small mute" style="margin:6px 0 10px">If you saved a backup file from the Me page, restore it here and pick up right where you left off.</p><label class="btn alt" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup file<input type="file" id="restore" accept="application/json,.json" style="display:none"></label></div>`:''}
  <div class="card"><h3>Our promise to each other</h3><ul style="padding-left:18px;margin:8px 0 0">${PROMISE.map(p=>`<li style="margin:6px 0">${esc(p)}</li>`).join('')}</ul></div>
  <p class="small mute">Next you’ll see the Me page: a private health screen keeps heat, cold and fasting safe for you, and your body details set your nutrition targets. Mike is not a doctor, and this app isn’t medical care. Check with your doctor about new exercise, heat, cold or fasting. <a href="${BOOK.url}">Get the book</a>.</p></div>`;
 }
@@ -1261,6 +1283,7 @@ document.addEventListener('click',e=>{
  else if(a==='copyy'){const P=S.health.prev;if(P){const f=food();P.log.forEach(e=>f.log.push({...e}));saveHealth();syncFoodQuests();render();toast('Yesterday copied. Edit anything that changed.')}}
  else if(a==='addrec'){const r=(S.health.recent||[])[+d.i];if(r)addFood(r)}
  else if(a==='bannerx'){LS.set('nsh_bannerx',1);render()}
+ else if(a==='a2hsx'){LS.set('nsh_a2hsx',1);render()}
  else if(a==='backup'){try{const blob=new Blob([JSON.stringify({app:'The Nervous System Hike',v:1,saved:new Date().toISOString(),me:S.me,health:S.health},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download=`nervous-system-hike-backup-${dk()}.json`;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup downloaded')}catch{toast('Download isn’t available here')}}
  else if(a==='sndstart')runSound(d.k,+d.m);
  else if(a==='bsel')toolBreathe(d.k,5);
@@ -1339,8 +1362,13 @@ function syncFoodQuests(){
 }
 window.addEventListener('hashchange',()=>{if($('#sheet').classList.contains('open'))closeSheet();else render();window.scrollTo(0,0)});
 /* ---------- boot ---------- */
-function bootLocal(){
+async function bootLocal(){
+ if(S._booted)return;S._booted=true;
  S.mode='local';S.uid='local';S.me=LS.get('ft_me',null);S.health={conds:{},food:{},log:{},body:{},my:[],...LS.get('ft_health',{})};S.note=LS.get('ft_note',null);S.isOwner=true;
+ if(!S.me){const [m,h]=await Promise.race([Promise.all([IDB.get('ft_me'),IDB.get('ft_health')]),new Promise(r=>setTimeout(()=>r([null,null]),2000))]);
+  if(m){S.me=m;S.health={conds:{},food:{},log:{},body:{},my:[],...(h||{})};LS.set('ft_me',S.me);LS.set('ft_health',S.health);setTimeout(()=>toast('Welcome back. Your progress was recovered.'),400)}}
+ else{IDB.set('ft_me',clone(S.me));IDB.set('ft_health',clone(S.health))}
+ if(S.me)askPersist();
  if(S.me&&S.me.wk?.k!==wkKey())S.me.wk={k:wkKey(),xp:0};
  S.members=S.me?{local:S.me}:{};S.loading=false;render();
 }
