@@ -269,7 +269,8 @@ const Q=[
  {id:'plants',n:'5 servings of veg and fruit',xp:20,h:'Tap the counter on the Eat tab.',tool:'eat'},
  {id:'fiber',n:'Reach your fiber goal',xp:20,h:'Beans, berries, oats, greens. Logs from the Eat tab.',tool:'eat'},
  {id:'water',n:'Reach your water goal',xp:10,h:'Tap in each drink on the Eat tab.',tool:'eat'},
- {id:'connect',n:'Reach out to someone',xp:15,h:'Call, text, post at your crew’s campfire or send someone love here.'}
+ {id:'connect',n:'Reach out to someone',xp:15,h:'Call, text, post at your crew’s campfire or send someone love here.'},
+ {id:'rest',n:'Planned rest',xp:15,h:'Rest before you need it: lie down or recline, eyes closed, low light and sound, 10–20 minutes. Rest is part of the plan, not a break from it.'}
 ];
 const QX=Object.fromEntries(Q.map(q=>[q.id,q]));
 function qn(q){
@@ -421,7 +422,8 @@ const CONDS=[
  ['lowbp','Low blood pressure or a history of fainting'],
  ['coldallergy','A cold-related allergy (hives or swelling from cold)'],
  ['medfood','Medications that must be taken with food'],
- ['frail','Frailty, weight loss I didn’t plan, or a poor appetite']
+ ['frail','Frailty, weight loss I didn’t plan, or a poor appetite'],
+ ['pem','ME/CFS, long COVID, or feeling much worse a day or two after effort (post-exertional malaise)']
 ];
 /* R2 (Dec 16 2026): two kinds of restriction.
    HARD: the app never guides this activity for the reader; a doctor's clearance tick does NOT unlock it
@@ -596,7 +598,32 @@ function totals(){return food().log.reduce((a,e)=>{const q=e.q||1;a.k+=e.k*q;a.p
 const S={mode:'local',uid:'local',me:null,health:{conds:{},food:{},log:{},body:{},my:[]},members:{},db:null,user:null,canWrite:true,loading:true,saving:Promise.resolve(),pendingSave:false,note:null,isOwner:false,ci:{},ciEdit:false,noteEdit:false,meal:null,openG:new Set()};
 function blankMe(name,color){return{v:2,name,color,xp:0,wk:{k:wkKey(),xp:0},days:{},counts:{},badges:[],feed:[{t:Date.now(),k:'join'}],hidden:[],best:0,moveMin:30,gentle:{},posts:[],why:'',bday:'',created:Date.now()}}
 function todayDone(m=S.me){return (m&&m.days&&m.days[dk()])||[]}
-function need(m,key){return m.gentle&&m.gentle[key]?1:3}
+function need(m,key){return m.pace||(m.gentle&&m.gentle[key])?1:3}
+/* R2-PACE (Dec 16 2026): pacing pathway for neurological conditions, chronic illness, fatigue, limited mobility and
+   post-exertional malaise. Grounded in NICE NG206 (ME/CFS, 2021): stay within your energy limit, don't push through
+   symptoms, PEM is often delayed (typically 12–48 h), no programmes with fixed incremental increases (e.g. GET).
+   The app never schedules increases in pacing mode. Rest counts. Progress numbers can be hidden. */
+function pace(){return !!(S.me&&S.me.pace)}
+function quiet(){return !!(S.me&&S.me.quiet)}
+function energyToday(){return ((S.health.energy||{})[dk()])||{}}
+function crashToday(){const e=energyToday();return pace()&&(e.e==='crash'||e.pem===true)}
+const PACE_NOTE='Pacing mode: the app never schedules increases. If you have ME/CFS, NICE (NG206) advises against programmes based on fixed incremental increases, such as graded exercise therapy, and recommends staying within your energy limit. Any activity plan should be personal, ideally with a physiotherapist who knows your condition.';
+function paceCard(){
+ if(!pace()){return (S.health.conds||{}).pem?`<div class="card"><h3>Pacing mode</h3><p class="small" style="margin:6px 0 8px">You told us about post-exertional malaise or a similar condition. Pacing mode makes rest count, never pushes increases, and adds a daily energy check-in.</p><button class="btn" data-act="pace" data-v="1">Turn on pacing mode</button></div>`:''}
+ const e=energyToday(),st=e.e||'',pem=e.pem;
+ const chip=(k,l,act,v)=>`<button class="chip ${v===k?'on':''}" data-act="${act}" data-k="${k}" aria-pressed="${v===k}">${l}</button>`;
+ let advice='';
+ if(st==='crash'||pem===true)advice=`<div class="note"><b>Today is a rest day.</b> Lying-down Exhale, short rests through the day, nothing new. Heat, cold, fasting and exercise aren’t part of a crash or flare day. Planned rest counts as today’s quest. If this is new, severe or getting worse, contact your doctor.</div><div class="row"><button class="btn" data-act="tool" data-id="breathe">Exhale, lying down</button><button class="btn ghost" data-act="toggle" data-id="rest">Log planned rest</button></div>`;
+ else if(st==='low')advice=`<div class="note">Keep everything short, and seated or lying down. Stop while you still feel okay, and rest between activities.</div><div class="row"><button class="btn" data-act="tool" data-id="yoga">Chair or bed flow</button><button class="btn ghost" data-act="mlevel" data-k="adapted">Seated moves</button></div>`;
+ else if(st==='steady')advice=`<p class="small" style="margin:8px 0 0">A good day isn’t a reason to do more. Keep to your usual plan, spread things out, and rest before you’re tired, so tomorrow isn’t paying for today.</p>`;
+ return `<div class="card pinned"><div class="spread"><h3>Pacing: today’s energy</h3><button class="go" data-act="pace" data-v="0">Turn off</button></div>
+ <p class="small mute" style="margin:4px 0 6px">Optional and private. There’s no score for this.</p>
+ <div class="chips" role="group" aria-label="Energy today">${chip('crash','Crash or flare','pacee',st)}${chip('low','Low','pacee',st)}${chip('steady','Steady','pacee',st)}</div>
+ <p class="small" style="margin:8px 0 4px">Did you feel worse in the last day or two after something you did?</p>
+ <div class="chips" role="group" aria-label="Worse after effort">${chip('yes','Yes','pacepem',pem===true?'yes':pem===false?'no':'')}${chip('no','No','pacepem',pem===true?'yes':pem===false?'no':'')}</div>
+ ${advice}
+ <details class="how"><summary>How pacing works</summary><p class="small" style="margin:0 0 10px">Everything uses energy: thinking, talking and feelings as well as moving. Your energy limit is how much you can do without your symptoms getting worse. With post-exertional malaise, the crash often comes 12–48 hours later, so the signal is delayed. Plan the day, break tasks up, rest before you need to, and don’t push through symptoms. ${esc(PACE_NOTE)}</p></details></div>`;
+}
 function streakOf(m){let s=0;const d=new Date(),D=m.days||{};if((D[dk(d)]||[]).length<need(m,dk(d)))d.setDate(d.getDate()-1);while((D[dk(d)]||[]).length>=need(m,dk(d))&&(D[dk(d)]||[]).length>0){s++;d.setDate(d.getDate()-1)}return s}
 function isGentle(){return !!(S.me&&S.me.gentle&&S.me.gentle[dk()])}
 function weekXp(m){return m&&m.wk&&m.wk.k===wkKey()?m.wk.xp:0}
@@ -944,20 +971,20 @@ function rebuildCard(){
 function vToday(){
  const done=todayDone(),fp=famProgress(),peak=PEAKS[weekIdx()%PEAKS.length];
  const hidden=S.me.hidden||[];
- const list=Q.filter(q=>!hidden.includes(q.id)&&!(q.gate&&gate(q.gate)));
+ const list=Q.filter(q=>!hidden.includes(q.id)&&!(q.gate&&gate(q.gate))&&(q.id!=='rest'||pace()));
  const locked=Q.filter(q=>q.gate&&gate(q.gate)&&!hidden.includes(q.id));
  const fact=FACTS[dayIdx()%FACTS.length],gentle=isGentle();
  const loveMe=[];Object.entries(S.members).forEach(([u,m])=>(m.feed||[]).forEach(f=>{if(f.k==='cheer'&&f.to===S.uid&&u!==S.uid&&Date.now()-f.t<3*864e5)loveMe.push(m.name)}));
  const xpToday=done.reduce((a,id)=>a+(QX[id]?.xp||0),0);
  return `${header()}${banner()}<div class="sec">
- ${bdayCards()}${checkinCard()}${rebuildCard()}${weekCard()}
+ ${bdayCards()}${checkinCard()}${paceCard()}${rebuildCard()}${weekCard()}
  ${loveMe.length?`<div class="card" style="background:var(--sunsoft);border:0"><b>${esc([...new Set(loveMe)].join(', '))}</b> sent you love. You’re not climbing alone.</div>`:''}
  <a href="#family" style="text-decoration:none;color:inherit"><div class="trail" id="trail">${trailSVG()}</div></a>
- <div class="spread small" style="margin:8px 2px 14px"><span><b>${esc(peak)}</b> · crew climb</span><span class="mute">${fp.sum} / ${fp.goal} XP</span></div>
- <div class="card"><div class="spread"><h2>Today’s quests</h2><span class="pill sun">${done.length} done · +${xpToday} XP</span></div>
- <p class="small mute" style="margin:6px 0 4px">${gentle?'Gentle day: one quest keeps your streak alive. Rest counts.':'Three quests keeps your streak alive. Having a hard day? Check in above and it becomes a gentle day.'}</p>
- ${list.map(q=>{const on=done.includes(q.id);return `<div class="quest ${on?'done':''}" data-q="${q.id}"><button class="check" data-act="toggle" data-id="${q.id}" aria-pressed="${on}" aria-label="${esc(qn(q))}">${CHECK}</button><div style="flex:1"><div class="qn">${esc(qn(q))}</div><div class="small mute">${esc(q.h)}</div></div><div style="text-align:right"><div class="qx">+${q.xp}</div>${q.tool?`<button class="go" data-act="tool" data-id="${q.tool}" style="margin-top:4px">Start</button>`:''}</div></div>`}).join('')}
- ${locked.length?`<p class="small mute" style="margin:10px 0 0">${locked.map(q=>esc(q.n)).join(' and ')} locked by your private health screen. Your doctor can clear it on the Me page.</p>`:''}
+ <div class="spread small" style="margin:8px 2px 14px"><span><b>${esc(peak)}</b> · crew climb</span><span class="mute">${quiet()?'':`${fp.sum} / ${fp.goal} XP`}</span></div>
+ <div class="card"><div class="spread"><h2>Today’s quests</h2><span class="pill sun">${done.length} done${quiet()?'':` · +${xpToday} XP`}</span></div>
+ <p class="small mute" style="margin:6px 0 4px">${pace()?'Pacing mode: any one thing counts today, and planned rest is a quest.':gentle?'Gentle day: one quest keeps your streak alive. Rest counts.':'Three quests keeps your streak alive. Having a hard day? Check in above and it becomes a gentle day.'}</p>
+ ${list.map(q=>{const on=done.includes(q.id);return `<div class="quest ${on?'done':''}" data-q="${q.id}"><button class="check" data-act="toggle" data-id="${q.id}" aria-pressed="${on}" aria-label="${esc(qn(q))}">${CHECK}</button><div style="flex:1"><div class="qn">${esc(qn(q))}</div><div class="small mute">${esc(q.h)}</div></div><div style="text-align:right">${quiet()?'':`<div class="qx">+${q.xp}</div>`}${q.tool?`<button class="go" data-act="tool" data-id="${q.tool}" style="margin-top:4px">Start</button>`:''}</div></div>`}).join('')}
+ ${locked.length?`<p class="small mute" style="margin:10px 0 0">${locked.map(q=>esc(q.n)).join(' and ')} locked by your private health screen. See the Me page for why.</p>`:''}
  </div>
  <div class="card"><div class="hero-t">Why it matters</div><p style="margin:6px 0 10px">${esc(fact[0])}</p><a href="#learn" class="small">See the research</a></div>
  </div>`;
@@ -1132,6 +1159,7 @@ EV.push(
  {t:'Sound',lv:'Early',body:`<ul><li>A 2022 Cochrane review (13 trials, 1,007 adults with insomnia) found that listening to music, typically 25–50 minutes a day, improved sleep quality, with moderate-certainty evidence. Effects on falling asleep and total sleep time were smaller and less certain.</li><li>Humming raised nasal nitric oxide 15-fold compared with a quiet exhale in a small study, a sign of better sinus ventilation. Whether that improves health hasn’t been tested.</li><li>Honest note: claims that specific frequencies heal, or that sound directly “tones” the vagus nerve, aren’t established. Treat sound as a calming nightly ritual that helps you sleep.</li></ul>`,src:[['Jespersen et al., Cochrane 2022','https://pubmed.ncbi.nlm.nih.gov/36000763/'],['Weitzberg & Lundberg, AJRCCM 2002','https://pubmed.ncbi.nlm.nih.gov/12119224/']]}
 );
 EV.push({t:'Exercise: the numbers',lv:'Guideline',body:`<ul><li><b>How much:</b> adults need 150–300 minutes a week of moderate aerobic activity, or 75–150 vigorous, or an equivalent mix (1 vigorous minute counts as 2 moderate), plus muscle-strengthening on 2 or more days. Older adults add balance training. More brings additional benefit.</li><li><b>How hard:</b> moderate is 64–76% of your maximum heart rate (talk, but not sing); vigorous is 77–95% (only a few words). Max heart rate ≈ 208 − 0.7 × age, from a meta-analysis of 351 studies and 18,712 people, with individual error around ±10 bpm.</li><li><b>Steps:</b> across 15 cohorts and 47,471 adults, mortality risk fell with more steps until about 6,000–8,000 a day for people 60+ and 8,000–10,000 for younger adults.</li><li><b>Strength:</b> beginners do best with 8–12 reps a set, 2–3 days a week; add 2–10% load once you can beat the target by 1–2 reps.</li><li><b>Cold and lifting:</b> in a 12-week trial, a 10-minute 10 °C cold plunge after each strength session reduced gains in muscle mass and strength compared with an active cool-down. Separate them by several hours.</li></ul>`,src:[['Physical Activity Guidelines (2nd ed.)','https://jamanetwork.com/journals/jama/fullarticle/2712935'],['Tanaka et al., JACC 2001','https://pubmed.ncbi.nlm.nih.gov/11153730/'],['ACSM intensity table (Garber 2011)','https://pmc.ncbi.nlm.nih.gov/articles/PMC6481524/table/CD012700-tbl-0003'],['Paluch et al., Lancet Public Health 2022','https://pubmed.ncbi.nlm.nih.gov/35247352/'],['ACSM resistance training position stand 2009','https://pubmed.ncbi.nlm.nih.gov/19204579/'],['Roberts et al., J Physiol 2015','https://pmc.ncbi.nlm.nih.gov/articles/PMC4594298']]});
+EV.push({t:'Pacing and energy',lv:'Guideline',body:`<ul><li><b>Energy limit:</b> NICE’s ME/CFS guideline (NG206, 2021) describes an energy limit: the amount a person can do without their symptoms getting worse. Everything counts toward it: physical, mental, emotional and social activity.</li><li><b>Post-exertional malaise:</b> symptoms can worsen 12 to 48 hours after activity and last for days or weeks. Because the signal is delayed, how you feel during an activity isn’t a reliable guide.</li><li><b>No pushing through:</b> NG206 advises staying within your energy limit and not pushing through symptoms, and says programmes based on fixed incremental increases in activity, such as graded exercise therapy, should not be offered for ME/CFS.</li><li><b>Rest is part of the plan:</b> planned rest, spreading tasks out and seated or lying-down alternatives are tools, not failures.</li><li><b>Get the right help:</b> a diagnosis and a personal plan come from your doctor; NG206 recommends that any physical activity programme for ME/CFS is overseen by a physiotherapist with ME/CFS expertise.</li><li><b>Honest note:</b> NG206 is written for ME/CFS. The app offers the same pacing approach to anyone living with fatigue, chronic illness or a neurological condition, as a gentle default, not as a treatment.</li></ul>`,src:[['NICE NG206: ME/CFS diagnosis and management (2021), Recommendations','https://www.nice.org.uk/guidance/ng206/chapter/Recommendations'],['NICE news release on NG206','https://www.nice.org.uk/news/article/nice-me-cfs-guideline-outlines-steps-for-better-diagnosis-and-management']]});
 {const ORD=['Your nervous system','E · Exhale: breath first','H · Hike: movement','Exercise: the numbers','K · Kindle: heat','I · Ice: cold','Fasting','Meditation','Sound','Yoga and tai chi','Calories, macros and water','Food','Sleep'];EV.sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t))}
 function vLearn(){
  return `${header()}${banner()}<div class="sec"><h1 style="margin:4px 0 12px">Learn</h1>
@@ -1167,6 +1195,9 @@ function vMe(){
  <div class="card"><h3>Birthday</h3><p class="small mute" style="margin:4px 0 8px">So your crew can celebrate you. Month and day only.</p>
  <div class="form2"><label>Month<select id="bdm"><option value="">—</option>${MON.map((x,i)=>`<option ${opt(pad(i+1),bd[0])}>${x}</option>`).join('')}</select></label><label>Day<select id="bdd"><option value="">—</option>${[...Array(31)].map((_,i)=>`<option ${opt(pad(i+1),bd[1])}>${i+1}</option>`).join('')}</select></label></div>
  <button class="btn" style="margin-top:8px" data-act="savebday">Save birthday</button></div>
+ <div class="card"><h3>Pacing and progress</h3>
+ <label class="tick"><input type="checkbox" data-act="pacechk" ${pace()?'checked':''}><span><b>Pacing mode.</b> For fatigue, chronic illness, neurological conditions or post-exertional malaise. Any one thing counts each day, planned rest is a quest, there’s a daily energy check-in, and the app never pushes increases.</span></label>
+ <label class="tick"><input type="checkbox" data-act="quietchk" ${quiet()?'checked':''}><span><b>Hide points.</b> Turn off XP numbers on your quests.</span></label></div>
  <div class="card"><h3>My move goal</h3><p class="small mute" style="margin:4px 0 8px">Pick what fits your body right now. 30 minutes on 5 days reaches the national 150-minute guideline, but any amount counts here.</p>
  <div class="chips">${[10,15,20,30,45,60].map(x=>`<button class="chip ${(m.moveMin||30)===x?'on':''}" data-act="movemin" data-m="${x}">${x} min</button>`).join('')}</div></div>
  <div class="card"><h3>Body and nutrition targets</h3><p class="small mute" style="margin:4px 0 10px">${S.mode==='family'?'Private to your account. Nobody else sees these, not even the person who runs the app.':'Saved on this phone only.'}</p>
@@ -1308,8 +1339,8 @@ function runYoga(fid){
  chime(528);show();stopT();T={iv:setInterval(()=>{if(paused)return;const r=(stepEnd-Date.now())/1000;if(r<=0)adv();else $('#clk').textContent=fmt(Math.ceil(r))},200)};
 }
 function toolMove(level){
- const h=S.health.conds||{};level=level||(isGentle()?'adapted':(h.arthritis||h.fibro||h.heart||h.concussion)?'gentle':'steady');const L=MOVES[level];
- const notes=[...new Set([...notesFor('move'),...notesFor('strength')])];
+ const h=S.health.conds||{},en=energyToday().e;level=level||(crashToday()||(pace()&&en==='low')||isGentle()?'adapted':(pace()||h.arthritis||h.fibro||h.heart||h.concussion||h.pem)?'gentle':'steady');if(!MOVES[level])level='gentle';const L=MOVES[level];
+ const notes=[...new Set([...(pace()||h.pem?[PACE_NOTE]:[]),...(crashToday()?['Crash or flare today: rest is the plan. If you move at all, keep it to gentle seated or lying stretches.']:[]),...notesFor('move'),...notesFor('strength')])];
  openSheet(`<div class="spread"><h2>Move</h2><button class="btn ghost" data-act="close">Close</button></div>
  <div class="chips">${Object.entries(MOVES).map(([k,x])=>`<button class="chip ${k===level?'on':''}" data-act="mlevel" data-k="${k}">${x.n}</button>`).join('')}</div>
  <p class="mute" style="margin:0">${L.d}</p>
@@ -1325,6 +1356,7 @@ const PREP={
 const durL=x=>x<1?Math.round(x*60)+' sec':x+' min';
 function toolHeatCold(kind,mins){
  const P=PREP[kind],g=gate(kind),notes=notesFor(kind);mins=mins||P.def;
+ if(!g&&crashToday()){openSheet(`<div class="spread"><h2>${P.n}</h2><button class="btn ghost" data-act="close">Close</button></div><div class="note"><b>Not today.</b> You checked in with a crash, a flare or feeling worse after effort. Heat and cold are extra load on a body that needs rest. Rest counts.</div><button class="btn" data-act="tool" data-id="breathe">Exhale, lying down</button>`);return}
  if(g){openSheet(`<div class="spread"><h2>${P.n}</h2><button class="btn ghost" data-act="close">Close</button></div>${lockHTML(kind)}<p>In the meantime, Exhale (in 4, out 6) is a calming practice you can do safely today.</p><button class="btn" data-act="tool" data-id="breathe">Open Exhale</button>`);return}
  openSheet(`<div class="spread"><h2>${P.n}</h2><button class="btn ghost" data-act="close">Close</button></div>
  <p class="small" style="margin:0">${P.info}</p>${notes.map(n=>`<div class="note">${esc(n)}</div>`).join('')}
@@ -1337,7 +1369,7 @@ function toolHeatCold(kind,mins){
 }
 function runHeatCold(kind,mins){
  /* R2-SAFE-04: safeguards are checked again when the timer starts, not only when the screen opens. */
- if(gate(kind)){toolHeatCold(kind);toast('Locked by your health screen.');return}
+ if(gate(kind)||crashToday()){toolHeatCold(kind);toast(crashToday()?'Not on a crash or flare day.':'Locked by your health screen.');return}
  if(![...document.querySelectorAll('.prep')].every(y=>y.checked)){toast('Tick every safety check to start.');return}
  if(!PREP[kind].mins.includes(mins))mins=PREP[kind].def;
  const P=PREP[kind],total=Math.round(mins*60),start=Date.now(),clk=$('#clk'),cue=$('#cue'),orb=$('#orb');let lc=-1;
@@ -1453,6 +1485,7 @@ function fastStage(h){
 }
 function toolFast(){
  const g=gate('fast'),F=fst();
+ if(!g&&crashToday()&&!F.start){openSheet(`<div class="spread"><h2>Fasting</h2><button class="btn ghost" data-act="close">Close</button></div><div class="note"><b>Not today.</b> On a crash or flare day, regular meals and rest come first. Rest counts.</div><button class="btn" data-act="tool" data-id="breathe">Exhale, lying down</button>`);return}
  if(g){openSheet(`<div class="spread"><h2>Fasting</h2><button class="btn ghost" data-act="close">Close</button></div>${F.start?'<div class="note"><b>A fast is still running.</b> Please end it and eat.</div><div class="row" style="justify-content:center"><button class="btn sun" data-act="fend">End my fast now</button></div>':''}${lockHTML('fast')}<div class="note">The book is clear: with a history of disordered eating, pregnancy or breastfeeding, diabetes or any condition that affects blood sugar, medications that must be taken with food, being underweight, being under 18, or an acute illness or significant physical stress, fasting needs direct medical guidance. For some bodies, at some times, the right dose is zero, and there’s no shame in that.</div><p>Everything else in the method is still yours. Exhale is a good place to start.</p><button class="btn" data-act="tool" data-id="breathe">Open Exhale</button>`);return}
  const long=F.log.filter(x=>(x.e-x.s)>=12*36e5).length,wk=F.log.filter(x=>x.e>=Date.now()-7*864e5&&(x.e-x.s)>=12*36e5).length,stacked=todayDone().some(x=>x==='sauna'||x==='cold');
  const head=`<div class="spread"><h2>Fasting</h2><button class="btn ghost" data-act="close">Close</button></div>`;
@@ -1526,7 +1559,7 @@ document.addEventListener('click',e=>{
  else if(a==='rbreset'){S.me.rb={start:dk()};saveMe();render();toast('Rebuild restarted. Day 1.')}
  else if(a==='rbtype'){S.health.dtype=S.health.dtype||{};if(d.k==='normal')delete S.health.dtype[dk()];else S.health.dtype[dk()]=d.k;Object.keys(S.health.dtype).forEach(k=>{if(daysSince(k)>60)delete S.health.dtype[k]});saveHealth();if(d.k==='flare'){S.me.gentle=S.me.gentle||{};S.me.gentle[dk()]=1;saveMe()}render()}
  else if(a==='ftgt'){const h=+d.h,F=fst(),long=F.log.filter(x=>(x.e-x.s)>=12*36e5).length;if(!FTG.includes(h)||(h===24&&long<14))return;F.target=h;saveHealth();toolFast()}
- else if(a==='fstart'){if(gate('fast')){toolFast();toast('Locked by your health screen.');return}const F=fst();if(F.start)return;F.start=Date.now()-Math.min(4,Math.max(0,+d.ago||0))*36e5;saveHealth();toolFast()}
+ else if(a==='fstart'){if(gate('fast')||crashToday()){toolFast();toast('Locked by your health screen.');return}const F=fst();if(F.start)return;F.start=Date.now()-Math.min(4,Math.max(0,+d.ago||0))*36e5;saveHealth();toolFast()}
  else if(a==='ageq'){const v=+(($('#ageq')||{}).value);if(!(Number.isInteger(v)&&v>=1&&v<=110)){toast('Enter a whole number between 1 and 110.');return}S.health.body={...(S.health.body||{}),age:String(v)};saveHealth();if(d.k==='fast')toolFast();else toolHeatCold(d.k);render()}
  else if(a==='fend'){const F=fst();if(F.start){const e=Date.now(),h=(e-F.start)/36e5;F.log.push({s:F.start,e});F.log=F.log.slice(-90);const tgt=F.target;F.start=null;saveHealth();stopT();if(h>=Math.max(12,tgt)){toolFast();finish('fast',`${Math.floor(h)}-hour fast`)}else{toolFast();toast(`Logged a ${h.toFixed(1)}-hour fast`)}}}
  else if(a==='sndmode'){stopT();toolSound(+d.m,d.k)}
@@ -1556,7 +1589,7 @@ document.addEventListener('click',e=>{
  else if(a==='mstart')runMeditate(+d.m,d.g==='1');
  else if(a==='ystart')runYoga(d.f);
  else if(a==='mlevel')toolMove(d.k);
- else if(a==='logq'){if(!todayDone().includes(d.id)){award(d.id,true);toast(`+${QX[d.id].xp} XP · ${qn(QX[d.id])}`)}else toast('Already logged today')}
+ else if(a==='logq'){if(!todayDone().includes(d.id)){award(d.id,true);toast(quiet()?`Logged · ${qn(QX[d.id])}`:`+${QX[d.id].xp} XP · ${qn(QX[d.id])}`)}else toast('Already logged today')}
  else if(a==='hcmin')toolHeatCold(d.k,+d.m);
  else if(a==='hcstart')runHeatCold(d.k,+d.m);
  else if(a==='cheer')cheer(d.u,d.ref);
@@ -1586,6 +1619,9 @@ document.addEventListener('click',e=>{
  else if(a==='savewhy'){S.me.why=($('#why').value||'').trim().slice(0,140);saveMe();render();toast('Saved. Hold onto that.')}
  else if(a==='savebday'){const mm=$('#bdm').value,dd=$('#bdd').value;S.me.bday=mm&&dd?mm+'-'+dd:'';saveMe();render();toast(S.me.bday?'Birthday saved. Expect some love.':'Birthday cleared')}
  else if(a==='movemin'){S.me.moveMin=+d.m;saveMe();render()}
+ else if(a==='pace'){S.me.pace=d.v==='1';saveMe();render();toast(S.me.pace?'Pacing mode on. Rest counts.':'Pacing mode off')}
+ else if(a==='pacee'||a==='pacepem'){const E=S.health.energy=S.health.energy||{},k=dk(),cur=E[k]=E[k]||{};if(a==='pacee')cur.e=cur.e===d.k?undefined:d.k;else cur.pem=d.k==='yes'?(cur.pem===true?undefined:true):(cur.pem===false?undefined:false);
+  Object.keys(E).forEach(x=>{if(daysSince(x)>60)delete E[x]});saveHealth();if(crashToday()){S.me.gentle=S.me.gentle||{};S.me.gentle[k]=1;saveMe()}render()}
  else if(a==='bodysave'){const g=id=>($('#'+id)||{}).value;S.health.body={...(S.health.body||{}),sex:g('bsex'),age:g('bage'),ft:g('bft'),inch:g('bin'),lb:g('blb'),meals:g('bmeals'),carb:g('bcarb')||'bal',act:g('bact'),glb:g('bglb'),tri:+g('btri')||(S.health.body||{}).tri||undefined,wadj:+g('bwadj')||0};saveHealth();render();{const tt=targets();toast(tt.ok?'Targets updated':tt.path==='invalid'?'Please check: '+tt.invalid.join('; '):tt.path?'Saved':'Fill in every field to calculate')}}
  else if(a==='hide'){const h=S.me.hidden=S.me.hidden||[];const i=h.indexOf(d.id);if(i>-1)h.splice(i,1);else h.push(d.id);saveMe();render()}
 });
@@ -1596,6 +1632,8 @@ document.addEventListener('change',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='cond'){S.health.conds=S.health.conds||{};S.health.conds[b.dataset.k]=b.checked;saveHealth();render()}
  else if(a==='clear'){S.health[b.dataset.k]=b.checked;saveHealth();render()}
+ else if(a==='pacechk'){S.me.pace=b.checked;saveMe();render()}
+ else if(a==='quietchk'){S.me.quiet=b.checked;saveMe();render()}
 });
 function saveCheckin(){
  const c=S.ci;if(!c.mood)return;const k=dk();
