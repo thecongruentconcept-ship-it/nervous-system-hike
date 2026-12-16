@@ -465,9 +465,12 @@ function targets(){
  const sex=b.sex,age=+b.age,lb=+b.lb,inch=(+b.ft||0)*12+(+b.inch||0),act=+b.act||1.375,meals=+b.meals||3;
  const preg=!!h.preg&&sex==='f',tri=preg?(+b.tri||1):0;
  const bfeed=!!h.bfeed&&sex==='f'&&!preg;   /* NSH-004a: lactation was not reflected in calories, protein or water */
- const baseW=sex==='m'?101:(preg?78:bfeed?105:74);
+ let baseW=sex==='m'?101:(preg?78:bfeed?105:74);
+ /* NSH-004c: under 19 the National Academies' beverage AI is lower than the adult value (4–8: 1.2 L; 9–13: 1.8 L boys,
+    1.6 L girls; 14–18: 2.6 L boys, 1.8 L girls). Adult values were being shown to teens and children. */
+ const minor=age>0&&age<19&&!preg&&!bfeed;if(minor)baseW=age<9?41:age<14?(sex==='m'?61:54):(sex==='m'?88:61);
  let water=baseW+(+b.wadj||0);water=Math.max(32,water);if(h.fluid)water=null;
- const t={ok:false,water,baseW,fiber:25,protein:null,meals,sex,preg,bfeed,tri,needGoal:false};
+ const t={ok:false,water,baseW,fiber:25,protein:null,meals,sex,preg,bfeed,minor,tri,needGoal:false};
  if(!((sex==='m'||sex==='f')&&age>=18&&age<=110&&lb>=70&&lb<=700&&inch>=48&&inch<=96))return t;
  let glb=+b.glb;if(!(glb>=70&&glb<=700)){t.needGoal=true;glb=lb}
  const cm=inch*2.54,m=cm/100;
@@ -968,7 +971,7 @@ function vEat(){
  <div class="card"><div class="spread"><h3>Water</h3><span class="pill lake">${f.oz} ${t.water?'/ '+t.water:''} oz</span></div>
  ${t.water?`<div class="bar l" style="margin:10px 0"><i style="width:${Math.min(100,f.oz/t.water*100)}%"></i></div>
  <div class="chips">${ozBtns}<button class="chip" data-act="oz" data-d="-8">−8 oz</button></div>
- <p class="small mute" style="margin:10px 0 0">Your goal is based on the National Academies’ adequate intake: about ${t.sex==='m'?'101 oz (3.0 L, about 13 cups) for men':t.preg?'78 oz (2.3 L, about 10 cups) during pregnancy':t.bfeed?'105 oz (3.1 L, about 13 cups) while breastfeeding':'74 oz (2.2 L, about 9 cups) for women'} from drinks, with food supplying the rest.${(S.health.body||{}).wadj?` You’ve adjusted it by ${S.health.body.wadj>0?'+':''}${S.health.body.wadj} oz.`:''} Coffee, tea and milk count. Drink more on hot days and when you sweat; desert heat and hard exercise raise your needs. ${t.sex?'':'Set your sex on the Me page so the goal fits you.'}</p>`
+ <p class="small mute" style="margin:10px 0 0">Your goal is based on the National Academies’ adequate intake: about ${t.minor?t.baseW+' oz from drinks for your age and sex (it rises through the teen years)':t.sex==='m'?'101 oz (3.0 L, about 13 cups) for men':t.preg?'78 oz (2.3 L, about 10 cups) during pregnancy':t.bfeed?'105 oz (3.1 L, about 13 cups) while breastfeeding':'74 oz (2.2 L, about 9 cups) for women'} from drinks, with food supplying the rest.${(S.health.body||{}).wadj?` You’ve adjusted it by ${S.health.body.wadj>0?'+':''}${S.health.body.wadj} oz.`:''} Coffee, tea and milk count. Drink more on hot days and when you sweat; desert heat and hard exercise raise your needs. ${t.sex?'':'Set your sex on the Me page so the goal fits you.'}</p>`
  :`<div class="note">You told us a doctor limits your fluids. Follow their plan. This counter is just for keeping track.</div><div class="chips">${ozBtns}<button class="chip" data-act="oz" data-d="-8">−8 oz</button></div>`}</div>
  <div class="card"><div class="spread"><h3>Veg and fruit servings</h3><span class="pill">${f.plants>=5?'Quest done':'Goal 5+'}</span></div>
  <div class="counter" style="margin-top:10px"><button data-act="plants" data-d="-1" aria-label="One less">−</button><b>${f.plants}</b><button data-act="plants" data-d="1" aria-label="One more">+</button><span class="small mute">About a fist of veg or one piece of fruit each.</span></div>
