@@ -5,10 +5,19 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !root.child('tombstones').child($uid).exists())",
         ".validate": "!data.exists() || !data.child('rev').exists() || newData.child('rev').val() === data.child('rev').val() + 1",
         "me": { ".validate": "newData.isString() && newData.val().length < 2000000" },
         "health": { ".validate": "newData.isString() && newData.val().length < 8000000" }
+      }
+    },
+    "tombstones": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber()",
+        "t": { ".validate": "newData.val() <= now" },
+        "$other": { ".validate": false }
       }
     }
   }

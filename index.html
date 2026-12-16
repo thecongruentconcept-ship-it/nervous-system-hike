@@ -651,6 +651,7 @@ const FB_DB='https://the-nervous-system-hike-default-rtdb.firebaseio.com';    //
 function cloudOn(){return ONWEB&&!!(FB_KEY&&FB_DB)}
 const SYNC={sess:LS.get('nsh_sess',null),meta:{dirty:false,localT:0,cloudT:0,...LS.get('nsh_sync',{})},pushT:null,busy:false,last:0,err:'',lastEmail:LS.get('nsh_email','')};
 function saveMeta(){LS.set('nsh_sync',SYNC.meta)}
+SYNC.versions=[];SYNC.base=null;IDB.get('ft_versions').then(v=>{SYNC.versions=Array.isArray(v)?v:[]});IDB.get('ft_base').then(v=>{SYNC.base=v||null});
 function signedIn(){return cloudOn()&&!!(SYNC.sess&&SYNC.sess.refresh)}
 function setSess(o){SYNC.sess=o;LS.set('nsh_sess',o);if(o&&o.email){SYNC.lastEmail=o.email;LS.set('nsh_email',o.email)}}
 async function api(url,body,form){
@@ -671,57 +672,116 @@ async function idToken(force){
   finally{refreshing=null}})();
  return refreshing;
 }
-async function db(method,body,retried){
+async function dbAt(path,method,body,retried){
  const tok=await idToken();if(!tok)throw {status:401};
- let r;try{r=await fetch(`${FB_DB.replace(/\/$/,'')}/users/${SYNC.sess.uid}.json?auth=${encodeURIComponent(tok)}`,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)})}catch{throw {net:true}}
- if(r.status===401&&!retried){await idToken(true);return db(method,body,true)}
+ let r;try{r=await fetch(`${FB_DB.replace(/\/$/,'')}/${path}.json?auth=${encodeURIComponent(tok)}`,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)})}catch{throw {net:true}}
+ if(r.status===401&&!retried){await idToken(true);return dbAt(path,method,body,true)}
  if(!r.ok)throw {status:r.status};
  return r.json().catch(()=>null);
 }
+function db(method,body){return dbAt('users/'+SYNC.sess.uid,method,body)}
 function markDirty(){if(!ONWEB)return;SYNC.meta.dirty=true;SYNC.meta.localT=Date.now();saveMeta();schedulePush()}
 function schedulePush(ms=1500){if(!signedIn())return;clearTimeout(SYNC.pushT);SYNC.pushT=setTimeout(push,ms)}
-/* NSH-001 (Dec 16 2026): each account copy carries a revision number (rev). A device only overwrites the
-   copy it last synced with; if another device saved in between, the person chooses what to keep instead of
-   one device silently erasing the other. Decisions no longer depend on device clocks. */
+/* R2-SYNC (Dec 16 2026), replacing choose-one conflict handling.
+   - Each account copy carries rev (+1 per save). A device writes only over the rev it last synced with; the revised
+     database rules enforce rev = stored rev + 1 on the server (not deployed until authorized).
+   - Three-way record merge: this device keeps the last synced copy (the "base"). When another device saved in between,
+     changes from both sides are merged field by field: sets (quest days, badges) and record lists (logs, journal
+     entries) are unioned with deletions respected; counters (XP, quest counts) add both sides' changes; only a field
+     changed differently on both devices (for example the name) is a true conflict, and the person picks for those.
+   - Recoverable version history: the 10 most recent replaced copies stay on this device (Me page > History).
+   - Offline: changes wait on the device and retry with backoff (2 s doubling to 60 s).
+   - Deletion: a tombstone is written first, then the data, then the login. The revised rules refuse any later write
+     to a tombstoned account, and a device that finds its account data gone never re-uploads it. */
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const ADD_P=/^me\.(xp|wk\.xp|counts\.[^.]+)$/,MAX_P=/^me\.best$/,LOCAL_P=/^me\.(streak|wk\.k)$/;
+function merge3(b,l,r,path,conf){
+ if(jeq(l,r))return l;
+ if(jeq(b,l))return r;
+ if(jeq(b,r))return l;
+ if(ADD_P.test(path)&&[b,l,r].every(x=>x===undefined||typeof x==='number'))return b===undefined?Math.max(l||0,r||0):Math.max(0,(l||0)+(r||0)-b);   /* no base: never double-count */
+ if(MAX_P.test(path)&&typeof l==='number'&&typeof r==='number')return Math.max(l,r);
+ if(LOCAL_P.test(path))return l;
+ if(isObj(l)&&isObj(r)){const bb=isObj(b)?b:{},out={};
+  for(const k of new Set([...Object.keys(l),...Object.keys(r),...Object.keys(bb)])){const v=merge3(bb[k],l[k],r[k],path+'.'+k,conf);if(v!==undefined)out[k]=v}
+  return out}
+ if(Array.isArray(l)&&Array.isArray(r)){const bb=Array.isArray(b)?b:[],key=x=>JSON.stringify(x);
+  const L=new Set(l.map(key)),Rr=new Set(r.map(key)),gone=new Set(bb.map(key).filter(k=>!L.has(k)||!Rr.has(k)));
+  const out=[],seen=new Set();for(const x of [...l,...r]){const k=key(x);if(seen.has(k)||gone.has(k))continue;seen.add(k);out.push(x)}
+  return out}
+ conf.push({path,local:l,remote:r});return l;
+}
+function mergeRecords(base,local,remote){
+ const conf=[],me=merge3(base&&base.me,local.me,remote.me,'me',conf),health=merge3(base&&base.health,local.health,remote.health,'health',conf);
+ if(me&&Array.isArray(me.feed))me.feed=me.feed.sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,30);
+ return {me,health,conf};
+}
+const parseRow=row=>{try{return {me:JSON.parse(row.me),health:JSON.parse(row.health||'{}')}}catch{return null}};
+const CONF_L=p=>/^me\.name$/.test(p)?'Your name':/^me\.color$/.test(p)?'Your color':/^me\.why$/.test(p)?'Your why':/^me\.bday$/.test(p)?'Birthday':/^health\.body/.test(p)?'Body details':/^health\.conds/.test(p)?'Private health screen':/^health\.clear/.test(p)?'Doctor clearances':/^health\.fast/.test(p)?'Fasting timer':/^health\.food/.test(p)?'Today’s food log':/^health\.journal/.test(p)?'Journal':/^me\.(pace|quiet)/.test(p)?'Pacing settings':'Other settings';
+/* version history (device only) */
+function saveVersion(reason,me,health){if(!me)return;SYNC.versions=[{t:Date.now(),reason,me:clone(me),health:clone(health||{})},...(SYNC.versions||[])].slice(0,10);IDB.set('ft_versions',SYNC.versions)}
+function setBase(rev,me,health){SYNC.base={rev:+rev||0,me:clone(me),health:clone(health||{})};IDB.set('ft_base',SYNC.base)}
+function adopt(me,health){S.me=me;S.me.color=safeColor(S.me.color);if(S.me.wk?.k!==wkKey())S.me.wk={k:wkKey(),xp:0};S.me.streak=streakOf(S.me);S.me.best=Math.max(S.me.best||0,S.me.streak);
+ S.health={conds:{},food:{},log:{},body:{},my:[],...health};S.members={local:S.me};LS.set('ft_me',S.me);LS.set('ft_health',S.health)}
+function retryLater(){SYNC.retry=Math.min(60000,(SYNC.retry||1000)*2);schedulePush(SYNC.retry)}
 async function push(){
- if(!signedIn()||!S.me||!SYNC.meta.dirty||SYNC.conflict)return;
+ if(!signedIn()||!S.me||!SYNC.meta.dirty||SYNC.conflict||SYNC.gone)return;
  if(SYNC.busy){schedulePush(1500);return}
- SYNC.busy=true;const t=SYNC.meta.localT||Date.now();let clash=null;
+ SYNC.busy=true;let clash=null,merged=false;
  try{
-  const cur=await db('GET'),base=+SYNC.meta.rev||0,curRev=cur&&cur.me?(+cur.rev||0):0;
-  if(cur&&cur.me&&curRev!==base){clash=cur}
-  else{const rev=(cur&&cur.me?curRev:base)+1;
-   await db('PUT',{v:2,rev,t,me:JSON.stringify(S.me),health:JSON.stringify(S.health)});
-   SYNC.meta.rev=rev;if(SYNC.meta.localT===t)SYNC.meta.dirty=false;SYNC.meta.cloudT=t;saveMeta();SYNC.last=Date.now();SYNC.err=''}}
- catch(e){SYNC.err=e.net?'offline':(SYNC.err==='expired'?'expired':'save')}
- finally{SYNC.busy=false;if(SYNC.meta.dirty&&!SYNC.err&&!clash)schedulePush(1500)}
- if(clash){showConflict(clash);return}
- if(view()==='me')softRender();
+  for(let attempt=0;attempt<3;attempt++){
+   const t=SYNC.meta.localT||Date.now(),cur=await db('GET'),base=+SYNC.meta.rev||0,curRev=cur&&cur.me?(+cur.rev||0):0;
+   if(!(cur&&cur.me)&&base>0){SYNC.gone=true;break}                 /* account data deleted elsewhere: never re-upload */
+   if(cur&&cur.me&&curRev!==base){                                  /* another device saved since our last sync */
+    const R=parseRow(cur);if(!R)throw {status:422};
+    const m=mergeRecords(SYNC.base&&SYNC.base.rev===base?SYNC.base:null,{me:S.me,health:S.health},R);
+    if(m.conf.length){clash={row:cur,merge:m};break}
+    saveVersion('Before merging another device’s changes',S.me,S.health);adopt(m.me,m.health);
+    SYNC.meta.rev=curRev;setBase(curRev,R.me,R.health);merged=true;continue}
+   const rev=curRev+1,me=clone(S.me),health=clone(S.health);
+   await db('PUT',{v:2,rev,t,me:JSON.stringify(me),health:JSON.stringify(health)});
+   SYNC.meta.rev=rev;setBase(rev,me,health);if(SYNC.meta.localT===t)SYNC.meta.dirty=false;SYNC.meta.cloudT=t;saveMeta();SYNC.last=Date.now();SYNC.err='';SYNC.retry=0;break;
+  }
+ }
+ catch(e){SYNC.err=e.net?'offline':(SYNC.err==='expired'?'expired':'save');if(e.net||(e.status>=500)||e.status===401||e.status===403)retryLater()}
+ finally{SYNC.busy=false;saveMeta();if(SYNC.meta.dirty&&!SYNC.err&&!clash&&!SYNC.gone)schedulePush(1500)}
+ if(SYNC.gone){goneSheet();return}
+ if(clash){showConflict(clash.row,clash.merge);return}
+ if(merged)toast('Merged changes from your other device.');
+ if(view()==='me'||merged)softRender();
 }
 function sameAsLocal(row){return row.me===JSON.stringify(S.me)&&(row.health||'{}')===JSON.stringify(S.health)}
-function showConflict(row){SYNC.conflict=row;if(!$('#sheet').classList.contains('open'))conflictSheet(row,'device')}
+function showConflict(row,merge){SYNC.conflict=row;SYNC.pending=merge||null;if(!$('#sheet').classList.contains('open'))conflictSheet(row,'device')}
 function applyRow(row){
- let me,health;try{me=JSON.parse(row.me);health=JSON.parse(row.health||'{}')}catch{return false}
- if(S.me&&JSON.stringify(S.me)!==row.me)IDB.set('ft_prev',{me:clone(S.me),health:clone(S.health),t:Date.now()});
- S.me=me;S.me.color=safeColor(S.me.color);if(S.me.wk?.k!==wkKey())S.me.wk={k:wkKey(),xp:0};
- S.health={conds:{},food:{},log:{},body:{},my:[],...health};S.members={local:S.me};
- LS.set('ft_me',S.me);LS.set('ft_health',S.health);
- const ct=+row.t||Date.now();SYNC.meta={dirty:false,localT:ct,cloudT:ct,rev:+row.rev||0};saveMeta();return true;
+ const R=parseRow(row);if(!R)return false;
+ if(S.me&&JSON.stringify(S.me)!==row.me)saveVersion('Before loading your account’s copy',S.me,S.health);
+ adopt(R.me,R.health);
+ const ct=+row.t||Date.now();SYNC.meta={dirty:false,localT:ct,cloudT:ct,rev:+row.rev||0};saveMeta();setBase(+row.rev||0,R.me,R.health);return true;
 }
 async function pull(opt={}){
  if(!signedIn())return 'off';
  let row;try{row=await db('GET')}catch(e){SYNC.err=e.net?'offline':(SYNC.err==='expired'?'expired':'load');return 'err'}
  SYNC.err='';SYNC.last=Date.now();
- if(!row||!row.me){if(S.me){SYNC.meta.dirty=true;if(!SYNC.meta.localT)SYNC.meta.localT=Date.now();saveMeta();await push()}return 'empty'}
+ if(!row||!row.me){
+  if(!opt.signin&&(+SYNC.meta.rev||0)>0){SYNC.gone=true;goneSheet();return 'gone'}
+  if(S.me){SYNC.meta.dirty=true;if(!SYNC.meta.localT)SYNC.meta.localT=Date.now();SYNC.meta.rev=0;saveMeta();await push()}return 'empty'}
  const rev=+row.rev||0;
  if(opt.signin&&S.me&&row.me!==JSON.stringify(S.me))return {conflict:row};
  if(!S.me)return applyRow(row)?'applied':'err';
  if(rev===(+SYNC.meta.rev||0)){if(SYNC.meta.dirty)await push();return 'same'}
- /* Another device saved since this one last synced. */
- if(sameAsLocal(row)){SYNC.meta.rev=rev;SYNC.meta.dirty=false;saveMeta();return 'same'}
+ if(sameAsLocal(row)){SYNC.meta.rev=rev;SYNC.meta.dirty=false;saveMeta();setBase(rev,JSON.parse(row.me),JSON.parse(row.health||'{}'));return 'same'}
  if(!SYNC.meta.dirty)return applyRow(row)?'applied':'err';
- showConflict(row);return 'conflict';
+ await push();return SYNC.conflict?'conflict':'merged';
 }
+function goneSheet(){
+ clearTimeout(SYNC.pushT);
+ openSheet(`<h2>Your account’s data is gone</h2><p class="small" style="margin:0">The data saved in your account was deleted, from another device or by you. This device will not upload anything again.</p><p class="small mute" style="margin:0">This device still has its own copy. You choose what happens to it.</p>
+ <button class="btn" style="width:100%" data-act="au-gone" data-k="remove">Remove it from this device and sign out</button>
+ <button class="btn ghost" style="width:100%" data-act="au-gone" data-k="keep">Keep it on this device only and sign out</button>`);
+}
+function goneChoice(k){const keepMe=k==='keep'?{me:clone(S.me),health:clone(S.health)}:null;clearLocal();setSess(null);try{localStorage.removeItem('nsh_email')}catch{}SYNC.gone=false;
+ if(keepMe){adopt(keepMe.me,keepMe.health)}closeSheet();location.hash='today';render();toast(keepMe?'Kept on this device only. Nothing will be uploaded.':'Removed from this device.')}
 function softRender(){if(!$('#sheet').classList.contains('open')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render()}
 let lastPull=0;
 async function syncNow(force){
@@ -733,8 +793,8 @@ document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(docum
 window.addEventListener('online',()=>syncNow(true));
 function clearLocal(){
  try{['ft_me','ft_health','ft_note'].forEach(k=>localStorage.removeItem(k))}catch{}
- ['ft_me','ft_health','ft_prev','ft_note'].forEach(k=>IDB.set(k,null));   /* NSH-002g: the note copy was left behind on sign-out */
- S.me=null;S.health={conds:{},food:{},log:{},body:{},my:[]};S.members={};S.note=null;SYNC.conflict=null;SYNC.meta={dirty:false,localT:0,cloudT:0,rev:0};saveMeta();
+ ['ft_me','ft_health','ft_prev','ft_note','ft_versions','ft_base'].forEach(k=>IDB.set(k,null));   /* NSH-002g; R2: history and base copies too */
+ S.me=null;S.health={conds:{},food:{},log:{},body:{},my:[]};S.members={};S.note=null;SYNC.conflict=null;SYNC.pending=null;SYNC.versions=[];SYNC.base=null;SYNC.retry=0;clearTimeout(SYNC.pushT);SYNC.meta={dirty:false,localT:0,cloudT:0,rev:0};saveMeta();
 }
 function authErr(e,mode){
  if(e.net)return 'No connection. Check your internet and try again.';
@@ -777,11 +837,12 @@ async function authGo(mode){
   const j=await api(ID(mode==='up'?'signUp':'signInWithPassword'),{email,password:pw,returnSecureToken:true});
   if(mode==='del'){
    setSess({...sessFrom(j),email});
-   /* NSH-002b: if the saved data can't be deleted, stop. Deleting the login first would leave the person's
-      health data stored with no way for them to reach or delete it. */
+   /* R2-SYNC: 1) tombstone (stops stale devices re-uploading; needs the revised rules, so a permission refusal from
+      the current rules is tolerated), 2) data, 3) login. NSH-002b: if the data can't be deleted, stop. */
+   try{await dbAt('tombstones/'+SYNC.sess.uid,'PUT',{t:{'.sv':'timestamp'}})}catch(e){if(e.net)throw e;if(!(e.status===401||e.status===403)){authBusy(false,mode);return authMsg('We couldn’t delete your saved data just now, so your account has not been deleted. Nothing was removed. Please try again in a few minutes.')}}
    try{await db('DELETE')}catch(e){if(e.net)throw e;authBusy(false,mode);return authMsg('We couldn’t delete your saved data just now, so your account has not been deleted. Nothing was removed. Please try again in a few minutes.')}
    await api(ID('delete'),{idToken:SYNC.sess.token});
-   clearLocal();setSess(null);SYNC.err='';closeSheet();toast('Your account and its data are deleted.');return;
+   clearLocal();setSess(null);try{['nsh_email','nsh_sync','nsh_acctx'].forEach(k=>localStorage.removeItem(k))}catch{}SYNC.lastEmail='';SYNC.err='';closeSheet();toast('Your account and its data are deleted.');return;
   }
   setSess({...sessFrom(j),email});SYNC.err='';
   const r=await pull({signin:true});askPersist();
@@ -790,25 +851,40 @@ async function authGo(mode){
   toast(r==='applied'?'Signed in. Your progress is here.':S.me?(mode==='up'?'Account created. Your progress is saved to it.':'Signed in. Your progress is saved to your account.'):'Signed in. Now tell us your name.');
  }catch(e){authBusy(false,mode);authMsg(authErr(e,mode))}
 }
+function setPath(o,path,v){const ks=path.split('.');let x=o;for(let i=0;i<ks.length-1;i++){if(!isObj(x[ks[i]]))x[ks[i]]={};x=x[ks[i]]}const last=ks[ks.length-1];if(v===undefined)delete x[last];else x[last]=clone(v)}
 function conflictSheet(row,why){
+ const pm=SYNC.pending;SYNC.conflict=row;
+ if(why==='device'&&pm){const labels=[...new Set(pm.conf.map(c=>CONF_L(c.path)))];
+  return openSheet(`<h2>Which progress should we keep?</h2><p class="small" style="margin:0">Everything else from both devices was merged. These were changed differently on each device:</p>
+  <ul class="small" style="margin:0">${labels.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+  <button class="btn sun" style="width:100%" data-act="au-keep" data-k="local">Keep this device’s version of these</button>
+  <button class="btn alt" style="width:100%" data-act="au-keep" data-k="cloud">Keep the other device’s version of these</button>
+  <p class="small mute" style="margin:0">Either way, the copy that gets replaced is kept in History on the Me page.</p>`)}
  let cm={};try{cm=JSON.parse(row.me)}catch{}
  const d=m=>`<b>${esc(m.name||'Hiker')}</b> · Level ${levelOf(m.xp||0)} · ${m.xp||0} XP`;
  SYNC.conflict=row;
  openSheet(`<h2>Which progress should we keep?</h2><p class="small mute" style="margin:0">${why==='device'?'Your progress changed on another device while this one also had changes that weren’t saved to your account yet.':'This device and your account both have progress saved, and they’re different.'}</p>
  <div class="card" style="margin:0"><h3>Your account</h3><p class="small" style="margin:6px 0 10px">${d(cm)}</p><button class="btn sun" style="width:100%" data-act="au-keep" data-k="cloud">Keep my account’s progress</button></div>
  <div class="card" style="margin:0"><h3>This device</h3><p class="small" style="margin:6px 0 10px">${d(S.me)}</p><button class="btn alt" style="width:100%" data-act="au-keep" data-k="local">Keep this device’s progress</button></div>
- <p class="small mute" style="margin:0">Whichever you don’t keep is saved as a copy on this device, just in case.</p>`);
+ <p class="small mute" style="margin:0">Whichever you don’t keep is saved in History on the Me page of this device, just in case.</p>`);
 }
 async function keepChoice(k){
- const row=SYNC.conflict;SYNC.conflict=null;if(!row)return closeSheet();
+ const row=SYNC.conflict,pm=SYNC.pending;SYNC.conflict=null;SYNC.pending=null;if(!row)return closeSheet();
+ const Rw=parseRow(row);
+ if(pm&&Rw){saveVersion('Before resolving a conflict',S.me,S.health);const out={me:pm.me,health:pm.health};
+  if(k==='cloud')pm.conf.forEach(c=>setPath(out,c.path,c.remote));
+  adopt(out.me,out.health);SYNC.meta.rev=+row.rev||0;setBase(+row.rev||0,Rw.me,Rw.health);SYNC.meta.dirty=true;SYNC.meta.localT=Date.now();saveMeta();closeSheet();await push();toast('Merged. Your devices now match.');return}
  if(k==='cloud'){applyRow(row);closeSheet();toast('Signed in. Your account’s progress is here.')}
- else{try{IDB.set('ft_prev',{me:JSON.parse(row.me),health:JSON.parse(row.health||'{}'),t:Date.now(),from:'account'})}catch{}
+ else{if(Rw)saveVersion('Your account’s copy before this device replaced it',Rw.me,Rw.health);if(Rw)setBase(+row.rev||0,Rw.me,Rw.health);
   SYNC.meta.rev=+row.rev||0;SYNC.meta.dirty=true;SYNC.meta.localT=Date.now();saveMeta();closeSheet();await push();toast(SYNC.meta.dirty?'Kept this device’s progress. It will sync when you’re online.':'Kept this device’s progress and saved it to your account.')}
 }
 async function signOut(){
  if(SYNC.meta.dirty){await push();if(SYNC.meta.dirty){toast('Your latest changes haven’t saved yet. Get online, then sign out.');return}}
- clearLocal();setSess(null);SYNC.err='';location.hash='today';render();toast('Signed out. Your progress is safe in your account.');
+ clearLocal();setSess(null);try{localStorage.removeItem('nsh_email')}catch{}SYNC.lastEmail='';SYNC.err='';location.hash='today';render();toast('Signed out. Your progress is safe in your account.');
 }
+function historyCard(){const v=SYNC.versions||[];if(!v.length)return '';
+ return `<div class="card"><h3>History</h3><p class="small mute" style="margin:4px 0 8px">Copies this device kept when your data was replaced or merged. Stored only on this device (the 10 most recent) and removed when you sign out.</p>${v.map((x,i)=>`<div class="spread small" style="margin:6px 0;gap:8px"><span>${esc(new Date(x.t).toLocaleString())} · ${esc(x.reason)}</span><button class="go" data-act="au-restore" data-i="${i}">Restore</button></div>`).join('')}</div>`}
+function restoreVersion(i){const v=(SYNC.versions||[])[i];if(!v)return;const keep=clone(v);saveVersion('Before restoring an earlier copy',S.me,S.health);adopt(keep.me,keep.health);markDirty();render();toast('Restored. The copy you replaced is in History.')}
 function accountCard(){
  if(!cloudOn())return '';
  if(!signedIn()){const ex=SYNC.err==='expired';return `<div class="card pinned"><h3>${ex?'Please sign in again':'Keep your progress safe'}</h3><p class="small" style="margin:6px 0 10px">${ex?'You were signed out. Sign in again to keep syncing. Nothing on this device has been lost.':'Right now your progress lives only on this device. Create a free account and it follows you to any phone or computer, and nothing is lost if your phone dies.'}</p><div class="row">${ex?'':'<button class="btn sun" data-act="au-open" data-m="up">Create free account</button>'}<button class="btn ${ex?'sun':'ghost'}" data-act="au-open" data-m="in">Sign in</button></div></div>`}
@@ -816,7 +892,7 @@ function accountCard(){
  return `<div class="card"><h3>Account</h3><p class="small" style="margin:6px 0 2px">Signed in as <b>${esc(SYNC.sess.email||'')}</b></p><p class="small mute" style="margin:0 0 10px">${st}</p><div class="row"><button class="btn alt" data-act="au-out">Sign out</button><button class="btn ghost" data-act="au-open" data-m="del">Delete account</button></div></div>`;
 }
 addEventListener('click',e=>{const b=e.target.closest('[data-act^="au-"]');if(!b)return;const a=b.dataset.act;
- if(a==='au-open')authSheet(b.dataset.m);else if(a==='au-go')authGo(b.dataset.m);else if(a==='au-out')signOut();else if(a==='au-keep')keepChoice(b.dataset.k);else if(a==='au-acctx'){LS.set('nsh_acctx',Date.now());render()}});
+ if(a==='au-open')authSheet(b.dataset.m);else if(a==='au-go')authGo(b.dataset.m);else if(a==='au-out')signOut();else if(a==='au-keep')keepChoice(b.dataset.k);else if(a==='au-gone')goneChoice(b.dataset.k);else if(a==='au-restore')restoreVersion(+b.dataset.i);else if(a==='au-acctx'){LS.set('nsh_acctx',Date.now());render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&/^au(Email|Pw)$/.test(e.target.id)){e.preventDefault();const g=$('#auGo');if(g&&!g.disabled)g.click()}});
 
 /* ---------- game actions ---------- */
@@ -1184,7 +1260,7 @@ function vMe(){
  const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dk(d),L=(h.log||{})[k],M=L&&MOODS.find(x=>x[0]===L.mood);return `<div>${['S','M','T','W','T','F','S'][d.getDay()]}<i style="background:${M?M[2]:'var(--line)'}" title="${M?M[1]:'No check-in'}"></i>${L&&L.pain&&L.pain!=='None'?esc(L.pain[0]):''}</div>`}).join('');
  const opt=(v,cur)=>`value="${v}" ${String(v)===String(cur)?'selected':''}`;
  return `${header()}${banner()}<div class="sec"><h1 style="margin:4px 0 12px">Me</h1>
- ${accountCard()}
+ ${accountCard()}${historyCard()}
  <div class="card"><h3>Name and color</h3><div class="row" style="margin-top:10px"><input type="text" id="nm" value="${esc(m.name)}" maxlength="24" aria-label="Display name"><button class="btn" data-act="rename">Save name</button></div>
  <div class="row" style="margin-top:12px">${COLORS.map(cl=>`<button class="swatch ${cl===m.color?'on':''}" style="background:${cl}" data-act="color" data-c="${cl}" aria-label="Color ${cl}"></button>`).join('')}</div></div>
  ${progressCard()}
