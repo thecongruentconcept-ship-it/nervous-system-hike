@@ -358,7 +358,7 @@ const TIPS=[
  'Graves’ disease: ask your doctor before taking kelp, seaweed or other iodine supplements. Iodine can affect the thyroid.',
  'Migraines: regular meals and a steady sleep schedule help many people. A simple trigger diary shows your own patterns.',
  'Fibromyalgia and low energy: eat on a steady rhythm. Long gaps make energy dips worse for many people.',
- 'Ask your doctor about your vitamin D. In the VITAL trial of adults 50+, 2,000 IU a day cut confirmed autoimmune diagnoses by 22% over about 5 years.',
+ 'Ask your doctor about your vitamin D. In the VITAL trial of men 50+ and women 55+, 2,000 IU a day cut confirmed autoimmune diagnoses by 22% over about 5 years.',
  'Pair carbs with protein or fat, like apple with peanut butter or oats with nuts, for a gentler rise in blood sugar.',
  'Batch-cook a pot of beans or grains on Sunday. Healthy weekday meals get much easier.',
  'Ultra-processed snacks are designed to be easy to overeat. Keep fruit, nuts and cut vegetables where you can see them.',
@@ -655,7 +655,7 @@ document.addEventListener('visibilitychange',()=>{if(!signedIn())return;if(docum
 window.addEventListener('online',()=>syncNow(true));
 function clearLocal(){
  try{['ft_me','ft_health','ft_note'].forEach(k=>localStorage.removeItem(k))}catch{}
- ['ft_me','ft_health','ft_prev'].forEach(k=>IDB.set(k,null));
+ ['ft_me','ft_health','ft_prev','ft_note'].forEach(k=>IDB.set(k,null));   /* NSH-002g: the note copy was left behind on sign-out */
  S.me=null;S.health={conds:{},food:{},log:{},body:{},my:[]};S.members={};S.note=null;SYNC.conflict=null;SYNC.meta={dirty:false,localT:0,cloudT:0,rev:0};saveMeta();
 }
 function authErr(e,mode){
