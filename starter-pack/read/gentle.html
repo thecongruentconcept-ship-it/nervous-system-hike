@@ -1,0 +1,567 @@
+<!doctype html><html lang="en" class="gentle"><head><meta charset="utf-8"><link rel="icon" href="/icon-192.png" type="image/png"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Nervous System Hike · Gentle Hikers</title><style>/* The Nervous System Hike — Starter Pack shared styles
+   Palette from the approved social brief (Nov 17, 2026): navy 2,30,58 · tan 233,214,180 · cream 249,239,214 · gold 235,182,70 · baby blue 150,214,240. Typeface: Inter. */
+:root{
+  --navy:#021E3A; --navy2:#0B3358; --tan:#E9D6B4; --cream:#F9EFD6; --paper:#FFFDF8;
+  --gold:#EBB646; --gold-dk:#8A5F00; --blue:#96D6F0; --blue-lt:#E4F4FB; --sage:#2F5D50; --sage-lt:#E5EFEA;
+  --ink:#1B2430; --muted:#4A5666; --rule:#D9CBB0;
+  --base:11pt; --lh:1.55;
+}
+@page{ size:Letter; margin:0.7in 0.75in 0.8in 0.75in; }
+*{box-sizing:border-box}
+html{font-size:var(--base)}
+body{font-family:Inter,"Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);line-height:var(--lh);margin:0;background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:7.1in;margin:0 auto;padding:0}
+@media screen{ main{padding:24px 20px 80px;max-width:760px} body{background:#fff} }
+h1,h2,h3,h4{color:var(--navy);line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+h1{font-size:2.1rem;margin:0 0 .4rem}
+h2{font-size:1.55rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--gold)}
+h3{font-size:1.18rem;margin:1.2rem 0 .35rem}
+h4{font-size:1rem;margin:1rem 0 .25rem;color:var(--navy2)}
+p{margin:.45rem 0 .7rem}
+a{color:var(--navy2)}
+strong{color:var(--navy)}
+ul,ol{padding-left:1.3rem;margin:.3rem 0 .8rem} li{margin:.18rem 0}
+blockquote{margin:1rem 0;padding:.7rem 1rem;border-left:4px solid var(--gold);background:var(--cream);color:var(--navy);font-size:1.02rem}
+blockquote p{margin:.2rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:1.2rem 0}
+.pb{break-before:page;page-break-before:always}
+.keep{break-inside:avoid}
+figure{margin:1rem 0 1.2rem;break-inside:avoid;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem;text-align:left}
+.concept{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-dk);border:1px solid var(--gold);border-radius:3px;padding:0 .35rem;margin-right:.35rem}
+
+/* Cover */
+.cover{height:11in;width:8.5in;background:var(--navy);color:var(--cream);position:relative;overflow:hidden;break-after:page;padding:1.1in .9in}
+@media screen{.cover{width:100%;height:auto;min-height:560px;border-radius:14px;padding:48px 32px 260px;margin-bottom:28px}}
+.cover .kicker{color:var(--blue);font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:.85rem}
+.cover .title{color:var(--tan);font-size:3.1rem;font-weight:800;line-height:1.05;margin:.8rem 0 .5rem;letter-spacing:-.02em}
+.cover .rule{width:90px;height:3px;background:var(--gold);margin:1rem 0 1.1rem}
+.cover .edition{color:var(--cream);font-size:1.7rem;font-weight:600;margin:0}
+.cover .for{color:var(--cream);opacity:.9;font-size:1.02rem;max-width:5.2in;margin-top:.5rem}
+.cover .tag{color:var(--blue);font-size:1.05rem;margin-top:1.4rem}
+.cover .free{display:inline-block;margin-top:1.4rem;border:1px solid var(--gold);color:var(--gold);padding:.25rem .7rem;border-radius:999px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.cover .art{position:absolute;left:0;right:0;bottom:0}
+.cover .art svg{width:100%;height:auto;display:block}
+.cover .byline{position:absolute;left:.9in;bottom:.55in;color:var(--tan);font-size:.85rem;z-index:2}
+@media screen{.cover .byline{left:32px;bottom:20px}}
+
+/* Callout boxes */
+.box{border-radius:10px;padding:.75rem 1rem .6rem;margin:1rem 0;break-inside:avoid}
+.box > :first-child{margin-top:0}
+.box-title{font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 .35rem}
+.tryit{background:var(--blue-lt);border:1px solid #BFE3F3}
+.tryit .box-title{color:var(--navy2)}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin:.4rem 0 .3rem}
+.step{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem}
+.step b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+.step p{margin:.1rem 0}
+.safety{background:#FFF6E3;border:1px solid var(--gold);border-left:6px solid var(--gold)}
+.safety .box-title{color:var(--gold-dk)}
+.science{background:var(--sage-lt);border:1px solid #C7DDD3}
+.science .box-title{color:var(--sage)}
+.mike{background:var(--cream);border:1px solid var(--tan)}
+.mike .box-title{color:var(--navy)}
+.fact{background:#fff;border:2px dashed var(--blue)}
+.fact .box-title{color:var(--navy2)}
+.pro{background:#F3F1FA;border:1px solid #D4CFEA}
+.pro .box-title{color:#3D3470}
+
+/* Evidence tags */
+.ev{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:.02rem .5rem;margin:0 .2rem;vertical-align:1px;white-space:nowrap;border:1px solid}
+.ev1{background:#E2F0E8;color:#1E5038;border-color:#A9CDB8}
+.ev2{background:#E6F2FA;color:#123F63;border-color:#AFD3EA}
+.ev3{background:#FFF4D6;color:#6B4A00;border-color:#E9CB7C}
+.ev4{background:#F3EAF6;color:#5A2F6B;border-color:#D7BFE0}
+.ev5{background:#F2F2F2;color:#3A3A3A;border-color:#C9C9C9}
+.legend{font-size:.85rem}
+.legend .ev{margin:.15rem .2rem .15rem 0}
+
+/* Writing space and trackers */
+.lines{margin:.4rem 0 1rem}
+.lines div{border-bottom:1px solid #C9BFA9;height:1.9em}
+table{width:100%;border-collapse:collapse;margin:.6rem 0 1rem;font-size:.9rem;break-inside:auto}
+th,td{border:1px solid #CFC3AA;padding:.35rem .45rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:var(--cream);font-weight:600}
+tbody tr:nth-child(even) td{background:#FBF6EA}
+.tracker td{height:2.1em}
+.tracker td:first-child{font-weight:600;color:var(--navy);width:28%}
+.small{font-size:.85rem;color:var(--muted)}
+.center{text-align:center}
+.cols2{columns:2;column-gap:1.4rem}
+.cols2 > *{break-inside:avoid}
+.toc ol{columns:2;column-gap:1.5rem}
+.closing{background:var(--navy);color:var(--cream);border-radius:14px;padding:1.6rem 1.6rem 1.2rem;margin-top:1rem;break-inside:avoid}
+.closing h2{color:var(--tan);border-bottom-color:var(--gold);margin-top:0}
+.closing p{color:var(--cream);margin:.35rem 0}
+.closing strong{color:var(--tan)}
+.closing .sign{color:var(--blue);margin-top:.9rem;font-weight:600}
+.qr{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;margin:.8rem 0}
+.qr div{flex:1 1 30%;text-align:center;font-size:.8rem;color:var(--muted)}
+.qr img{width:1.15in;height:1.15in;display:block;margin:0 auto .25rem}
+.ref{font-size:.82rem;line-height:1.4}
+.ref li{margin:.25rem 0}
+.register{font-size:.74rem}
+.register td,.register th{padding:.25rem .3rem}
+
+/* Kids edition */
+html.kids{--base:12.5pt}
+body.kids h2{border-bottom:3px dotted var(--blue)}
+body.kids .box{border-radius:16px}
+/* Large print */
+html.lp{--base:17pt;--lh:1.6}
+body.lp .steps{grid-template-columns:1fr}
+body.lp table{font-size:.85rem}
+body.lp .cover .title{font-size:2.6rem}
+html.gentle{--base:12pt}
+html.gentle.lp{--base:17pt;--lh:1.6}
+@media screen and (max-width:640px){ .steps{grid-template-columns:1fr} .cols2,.toc ol{columns:1} .cover .title{font-size:2.3rem} }
+@media print{ a{text-decoration:none} body{background:#fff} }
+.legend ul{list-style:none;padding:0} .legend li{margin:.3rem 0}
+body.coverpage main{max-width:none;padding:0;margin:0}
+.register table{table-layout:fixed;width:100%}
+.register table{font-size:.7rem} .register td,.register th{overflow-wrap:break-word}
+.register th:nth-child(1){width:4%}.register th:nth-child(2){width:29%}.register th:nth-child(3){width:12%}.register th:nth-child(4){width:9%}
+.register th:nth-child(5){width:11%}.register th:nth-child(6){width:14%}.register th:nth-child(7){width:6%}.register th:nth-child(8){width:15%}
+.lines{break-before:avoid}
+h2,h3,h4{break-after:avoid;page-break-after:avoid}
+
+.tryit ul{list-style:none;padding:0;margin:.35rem 0 .2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.tryit li{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem;margin:0}
+.tryit li > strong:first-child{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+body.lp .tryit ul{grid-template-columns:1fr}
+@media screen and (max-width:640px){.tryit ul{grid-template-columns:1fr}}
+</style></head>
+<body class="gentle"><main><div class="webcover"><section class="cover"><div class="kicker">The Nervous System Hike</div>
+<div class="title">Gentle Hikers</div><div class="rule"></div>
+<p class="edition">Small Steps. Real Life. Your Own Pace.</p>
+<p class="for">A guide and workbook for elders, caregivers, people with limited mobility and anyone living with a long-term illness. Every step can be done seated or at rest.</p>
+<div class="free">Free to read, print and share</div>
+<p class="for" style="margin-top:1.6rem;color:#E9D6B4">Mike Brenneman · Mike on a Hike · Not medical advice</p>
+<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 300" aria-hidden="true"><rect width="850" height="300" fill="#021E3A"/><circle cx="610" cy="150" r="46" fill="none" stroke="#EBB646" stroke-width="2"/><circle cx="610" cy="150" r="60" fill="none" stroke="#EBB646" stroke-opacity="0.35" stroke-width="1"/><circle cx="610" cy="150" r="74" fill="none" stroke="#EBB646" stroke-opacity="0.30" stroke-width="1"/><circle cx="610" cy="150" r="88" fill="none" stroke="#EBB646" stroke-opacity="0.25" stroke-width="1"/><circle cx="610" cy="150" r="102" fill="none" stroke="#EBB646" stroke-opacity="0.20" stroke-width="1"/><circle cx="610" cy="150" r="116" fill="none" stroke="#EBB646" stroke-opacity="0.15" stroke-width="1"/><circle cx="610" cy="150" r="130" fill="none" stroke="#EBB646" stroke-opacity="0.10" stroke-width="1"/><path d="M0,300 L0,215 L120,140 L190,185 L300,90 L395,170 L470,128 L560,200 L650,150 L760,210 L850,165 L850,300 Z" fill="#0B3358"/><path d="M0,300 L0,250 L90,205 L170,232 L260,175 L360,225 L450,190 L540,240 L640,210 L740,245 L850,220 L850,300 Z" fill="#082847"/><path d="M0,262 C140,244 260,276 420,256 S700,272 850,252" fill="none" stroke="#96D6F0" stroke-opacity="0.50" stroke-width="1"/><path d="M0,268 C140,250 260,282 420,262 S700,278 850,258" fill="none" stroke="#96D6F0" stroke-opacity="0.45" stroke-width="1"/><path d="M0,274 C140,256 260,288 420,268 S700,284 850,264" fill="none" stroke="#96D6F0" stroke-opacity="0.40" stroke-width="1"/><path d="M0,280 C140,262 260,294 420,274 S700,290 850,270" fill="none" stroke="#96D6F0" stroke-opacity="0.35" stroke-width="1"/><path d="M0,286 C140,268 260,300 420,280 S700,296 850,276" fill="none" stroke="#96D6F0" stroke-opacity="0.30" stroke-width="1"/><path d="M0,292 C140,274 260,306 420,286 S700,302 850,282" fill="none" stroke="#96D6F0" stroke-opacity="0.25" stroke-width="1"/><path d="M0,298 C140,280 260,312 420,292 S700,308 850,288" fill="none" stroke="#96D6F0" stroke-opacity="0.20" stroke-width="1"/><path d="M300,90 L395,170 M190,185 L300,90" stroke="#E9D6B4" stroke-opacity=".35" stroke-width="1.5" fill="none"/><path d="M40,282 C160,270 220,250 300,240 S470,222 560,205" stroke="#EBB646" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/></svg></div></section></div><h2 id="welcome-gentle-hiker">Welcome, Gentle Hiker</h2>
+<p>This guide is for you if you are older, if moving is hard, if you live with a long-term illness, or if you care for someone who does.</p>
+<p><strong>The word “hike” here does not mean walking up a mountain.</strong> Your hike might be sitting by a window, a few slow breaths, a good meal, a short shuffle to the mailbox, or a well-earned nap. All of it counts.</p>
+<div class="box mike"><p class="box-title">A note from Mike</p>
+<p>I am not a doctor. I wrote this edition for people whose bodies need a softer pace. Some days the bravest step is resting. Please share this with your care team and let them tell you what is right for you.</p>
+</div>
+<div class="box safety"><p class="box-title">Please read first</p>
+<ul>
+<li>This guide is for learning and comfort. It is not a treatment.</li>
+<li><strong>Never stop or change a medicine</strong> because of anything you read here.</li>
+<li>Ask your doctor, nurse, physical therapist or dietitian before trying anything new, especially if you have heart disease, lung disease, diabetes, a neurological condition, or have fallen recently.</li>
+<li>Stop any activity if you feel chest pain, new shortness of breath, dizziness, or new weakness.</li>
+<li><strong>Call 911</strong> (or your local emergency number) for chest pain, stroke signs, or trouble breathing.</li>
+</ul>
+</div>
+<h3 id="how-this-guide-works">How this guide works</h3>
+<p>Each section ends with three choices:</p>
+<ul>
+<li><strong>Minimum step:</strong> less than a minute. Can be done in bed or in a chair.</li>
+<li><strong>Comfortable step:</strong> a few minutes.</li>
+<li><strong>Extended step:</strong> only on days you have energy for it.</li>
+</ul>
+<p>You never have to move up. Pick what your body says yes to today.</p>
+<div class="pb"></div>
+<h2 id="your-energy-is-precious">Your energy is precious</h2>
+<p>Inside your cells are tiny power plants called <strong>mitochondria</strong>. They turn food and oxygen into energy your body can use, called <strong>ATP</strong>. Every task spends some of that energy: breathing, digesting, healing, thinking, talking and moving. <span class="ev ev1">Well established</span></p>
+<p>When you are ill, healing, or living with a long-term condition, your body is already spending a lot of energy just to keep you going. That is why ordinary tasks can feel heavy. It is not weakness, and it is not your fault.</p>
+<h3 id="pacing-spend-your-energy-wisely">Pacing: spend your energy wisely</h3>
+<p>Pacing means planning your day so you stay within the energy you have, and resting <strong>before</strong> you run out. It is the approach recommended in UK national guidance for ME/CFS, and many people with other long-term conditions find it helpful.</p>
+<ul>
+<li>Break tasks into small pieces with rests between.</li>
+<li>Sit down for tasks when you can: showering, cooking, dressing.</li>
+<li>Do the most important task when you usually feel best.</li>
+<li>Plan a rest after a busy event, like a doctor’s visit or a family gathering.</li>
+<li>Say no, or “not today,” without guilt.</li>
+</ul>
+<div class="box science"><p class="box-title">If effort makes you crash</p>
+<p>Some people feel much worse hours or a day after doing more than usual, and the crash lasts days. This is called <strong>post-exertional malaise (PEM)</strong>. It happens in ME/CFS and in some people with long COVID. If this happens to you, do <strong>not</strong> push through. UK national guidance (NICE, 2021) says fixed, step-by-step exercise increases should not be used as a treatment for ME/CFS. Work with a clinician who understands pacing.</p>
+</div>
+<div class="box tryit"><p class="box-title">Try it: energy check</p>
+<ul>
+<li><strong>Minimum step</strong> Ask yourself: “On a scale of 1 to 5, how much energy do I have right now?”</li>
+<li><strong>Comfortable step</strong> Check three times today: morning, afternoon, evening.</li>
+<li><strong>Extended step</strong> Plan tomorrow so the most important task sits in your best hour, with a rest after it.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="light-a-window-is-enough">Light: a window is enough</h2>
+<p>Light reaching your eyes sets your body clock. Morning light helps you feel awake in the day. Darkness at night helps your body make melatonin, the “it is night” signal. <span class="ev ev2">Good evidence</span></p>
+<p>As we age, our eyes let in less light, and many people spend most of the day indoors. Bright daytime light and a darker evening can help the body clock stay on track. <span class="ev ev2">Good evidence</span></p>
+<div class="box tryit"><p class="box-title">Try it: light</p>
+<ul>
+<li><strong>Minimum step</strong> Ask someone to open the curtains when you wake up.</li>
+<li><strong>Comfortable step</strong> Sit by a bright window or on a porch for 10 to 20 minutes in the morning.</li>
+<li><strong>Extended step</strong> Keep evenings softly lit, and use a dim, warm night-light for safe trips to the bathroom.</li>
+</ul>
+</div>
+<div class="box safety"><p class="box-title">Light safety</p>
+<p>Never look directly at the sun. Protect your skin outdoors. Use a night-light on the path to the bathroom: a dark room is good for sleep, but a dark hallway is a fall risk. Ask your eye doctor before using a light therapy box.</p>
+</div>
+<div class="pb"></div>
+<h2 id="breath-gentle-never-forced">Breath: gentle, never forced</h2>
+<p>A slow, easy breath out helps your body shift toward rest. <span class="ev ev2">Good evidence</span> You do not need to hold your breath, breathe hard, or count perfectly.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 215" role="img" aria-labelledby="t d"><title id="t">In for 4, out for 6</title><desc id="d">A wave shows a slower rise for a 4-count inhale and a longer fall for a 6-count exhale, both through the nose.</desc><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B3358"/></marker><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A5F00"/></marker></defs><polyline points="40.0,170.0 43.4,167.2 46.8,164.5 50.2,161.8 53.6,159.0 57.0,156.2 60.4,153.5 63.8,150.8 67.2,148.0 70.6,145.2 74.0,142.5 77.4,139.8 80.8,137.0 84.2,134.2 87.6,131.5 91.0,128.8 94.4,126.0 97.8,123.2 101.2,120.5 104.6,117.8 108.0,115.0 111.4,112.2 114.8,109.5 118.2,106.8 121.6,104.0 125.0,101.2 128.4,98.5 131.8,95.8 135.2,93.0 138.6,90.2 142.0,87.5 145.4,84.8 148.8,82.0 152.2,79.2 155.6,76.5 159.0,73.8 162.4,71.0 165.8,68.2 169.2,65.5 172.6,62.7 176.0,60.0 179.4,61.8 182.8,63.7 186.2,65.5 189.6,67.3 193.0,69.2 196.4,71.0 199.8,72.8 203.2,74.7 206.6,76.5 210.0,78.3 213.4,80.2 216.8,82.0 220.2,83.8 223.6,85.7 227.0,87.5 230.4,89.3 233.8,91.2 237.2,93.0 240.6,94.8 244.0,96.7 247.4,98.5 250.8,100.3 254.2,102.2 257.6,104.0 261.0,105.8 264.4,107.7 267.8,109.5 271.2,111.3 274.6,113.2 278.0,115.0 281.4,116.8 284.8,118.7 288.2,120.5 291.6,122.3 295.0,124.2 298.4,126.0 301.8,127.8 305.2,129.7 308.6,131.5 312.0,133.3 315.4,135.2 318.8,137.0 322.2,138.8 325.6,140.7 329.0,142.5 332.4,144.3 335.8,146.2 339.2,148.0 342.6,149.8 346.0,151.7 349.4,153.5 352.8,155.3 356.2,157.2 359.6,159.0 363.0,160.8 366.4,162.7 369.8,164.5 373.2,166.3 376.6,168.2 380.0,170.0 383.4,167.2 386.8,164.5 390.2,161.8 393.6,159.0 397.0,156.2 400.4,153.5 403.8,150.7 407.2,148.0 410.6,145.2 414.0,142.5 417.4,139.7 420.8,137.0 424.2,134.3 427.6,131.5 431.0,128.8 434.4,126.0 437.8,123.3 441.2,120.5 444.6,117.8 448.0,115.0 451.4,112.2 454.8,109.5 458.2,106.8 461.6,104.0 465.0,101.2 468.4,98.5 471.8,95.8 475.2,93.0 478.6,90.2 482.0,87.5 485.4,84.7 488.8,82.0 492.2,79.2 495.6,76.5 499.0,73.7 502.4,71.0 505.8,68.2 509.2,65.5 512.6,62.8 516.0,60.0 519.4,61.8 522.8,63.7 526.2,65.5 529.6,67.3 533.0,69.2 536.4,71.0 539.8,72.8 543.2,74.7 546.6,76.5 550.0,78.3 553.4,80.2 556.8,82.0 560.2,83.8 563.6,85.7 567.0,87.5 570.4,89.3 573.8,91.2 577.2,93.0 580.6,94.8 584.0,96.7 587.4,98.5 590.8,100.3 594.2,102.2 597.6,104.0 601.0,105.8 604.4,107.7 607.8,109.5 611.2,111.3 614.6,113.2 618.0,115.0 621.4,116.8 624.8,118.7 628.2,120.5 631.6,122.3 635.0,124.2 638.4,126.0 641.8,127.8 645.2,129.7 648.6,131.5 652.0,133.3 655.4,135.2 658.8,137.0 662.2,138.8 665.6,140.7 669.0,142.5 672.4,144.3 675.8,146.2 679.2,148.0 682.6,149.8 686.0,151.7 689.4,153.5 692.8,155.3 696.2,157.2 699.6,159.0 703.0,160.8 706.4,162.7 709.8,164.5 713.2,166.3 716.6,168.2 720.0,170.0" fill="none" stroke="#0B3358" stroke-width="4" stroke-linejoin="round"/><text x="108" y="44.0" font-family="Inter, system-ui, Arial, sans-serif" font-size="13" fill="#0B3358" font-weight="700" text-anchor="middle">IN through the nose · 4</text><text x="290" y="44.0" font-family="Inter, system-ui, Arial, sans-serif" font-size="13" fill="#2F5D50" font-weight="700" text-anchor="middle">OUT through the nose · 6</text><text x="380" y="205.0" font-family="Inter, system-ui, Arial, sans-serif" font-size="12" fill="#4A5666" font-weight="400" text-anchor="middle">Soft and easy. If 4 and 6 feel like work, try 3 in and 4 out. Stop if you feel dizzy or tingly.</text></svg><figcaption>A gentle pattern: in through the nose, then a slow, longer breath out. If counting to 4 and 6 is too much, use 2 in and 3 out, or just make the out-breath a little longer.</figcaption></figure>
+<h3 id="three-gentle-breaths">Three gentle breaths</h3>
+<ol type="1">
+<li><strong>Longer out-breath.</strong> Breathe in softly through your nose. Let the breath out slowly, a little longer than the in-breath.</li>
+<li><strong>Pursed-lip breathing.</strong> Breathe in through your nose. Breathe out slowly through gently pursed lips, as if cooling soup. Respiratory therapists often teach this for COPD and breathlessness. Ask yours if it suits you.</li>
+<li><strong>Humming breath.</strong> Breathe in, then hum softly as you breathe out. Many people find the vibration soothing.</li>
+</ol>
+<div class="box safety"><p class="box-title">Breathing safety</p>
+<ul>
+<li>No breath holding and no fast breathing.</li>
+<li>Stop and rest if you feel dizzy, tingly or more short of breath.</li>
+<li>If you use oxygen, keep using it as prescribed.</li>
+<li><strong>Weak breathing muscles:</strong> people with ALS, muscular dystrophy, myasthenia gravis, a high spinal cord injury or similar conditions should follow their respiratory therapist’s or doctor’s breathing plan. Tell your doctor about morning headaches, poor sleep, or feeling short of breath when lying flat.</li>
+<li>If you have COPD or heart failure, ask your care team which breathing exercises suit you.</li>
+</ul>
+</div>
+<div class="box tryit"><p class="box-title">Try it: breath</p>
+<ul>
+<li><strong>Minimum step</strong> One slow breath out, a little longer than the breath in.</li>
+<li><strong>Comfortable step</strong> Five gentle breaths, sitting up or lying propped on pillows.</li>
+<li><strong>Extended step</strong> Five minutes of gentle breathing while listening to music from the Nervous System Hike playlist.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="food-enough-comes-first">Food: enough comes first</h2>
+<p>When you are older or unwell, the biggest food risk is usually <strong>not getting enough</strong>: not enough calories, not enough protein, not enough water. <span class="ev ev2">Good evidence</span></p>
+<ul>
+<li><strong>Protein</strong> helps keep muscle, which protects strength and balance. An expert group (PROT-AGE) recommends at least 1.0 to 1.2 grams of protein per kilogram of body weight a day for healthy adults over 65, and often more during illness. This is an expert recommendation, not a rule. People with kidney disease may need a different amount, so always ask first.</li>
+<li><strong>Calories</strong> are fuel for healing. If you are losing weight without trying, tell your doctor.</li>
+<li><strong>Water</strong> matters. Thirst gets weaker with age, so sip through the day even when you are not thirsty, unless your doctor has limited your fluids.</li>
+</ul>
+<h3 id="easy-protein-ideas">Easy protein ideas</h3>
+<p><strong>If you have any trouble swallowing,</strong> choose only the food and drink textures your speech-language pathologist recommends. Dry, sticky or crumbly foods like peanut butter, crackers and bread can be choking risks.</p>
+<table>
+
+<thead>
+<tr class="header">
+<th>Soft and easy</th>
+<th>Quick to prepare</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Eggs (scrambled, boiled)</td>
+<td>Greek yogurt or cottage cheese</td>
+</tr>
+<tr class="even">
+<td>Fish, canned salmon or tuna</td>
+<td>Milk, or soy milk</td>
+</tr>
+<tr class="odd">
+<td>Beans and lentils, well cooked</td>
+<td>Peanut butter on soft bread</td>
+</tr>
+<tr class="even">
+<td>Tofu</td>
+<td>Cheese and crackers</td>
+</tr>
+<tr class="odd">
+<td>Soups with chicken, beans or lentils</td>
+<td>A smoothie with yogurt or milk</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tips-for-small-appetites">Tips for small appetites</h3>
+<ul>
+<li>Eat small meals or snacks every 2 to 3 hours.</li>
+<li>Eat the protein part of the plate first.</li>
+<li>Add a little olive oil, butter, nut butter or cheese to add energy.</li>
+<li>Eat with someone when you can. Company can help appetite.</li>
+</ul>
+<div class="box safety"><p class="box-title">Food safety</p>
+<ul>
+<li><strong>Swallowing trouble:</strong> coughing or choking while eating or drinking needs a check by a speech-language pathologist. Follow the food and drink textures they recommend.</li>
+<li><strong>Diabetes:</strong> keep following your care team’s plan. Regular meals help avoid low blood sugar. Gentle walking after meals can lower blood sugar, so know the signs of a low.</li>
+<li><strong>Kidney, liver or heart disease:</strong> you may need limits on protein, fluid, salt or potassium. Ask your dietitian.</li>
+<li><strong>Dentures or sore mouth:</strong> choose soft foods and tell your dentist.</li>
+<li><strong>Supplements:</strong> only if your clinician recommends them. Some interact with medicines.</li>
+<li><strong>Parkinson’s disease:</strong> protein can affect how some medicines work. Ask your neurologist about timing.</li>
+</ul>
+</div>
+<div class="box tryit"><p class="box-title">Try it: food</p>
+<ul>
+<li><strong>Minimum step</strong> Take a few sips of water right now (thickened if your speech therapist advised it).</li>
+<li><strong>Comfortable step</strong> Add one protein food to your next meal or snack.</li>
+<li><strong>Extended step</strong> Plan three small meals and two snacks for tomorrow, each with some protein.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="movement-seated-and-supported">Movement: seated and supported</h2>
+<p>Every movement counts, at every age and ability. <span class="ev ev1">Well established</span> For older adults living at home, exercise programs with balance and functional training reduce the rate of falls by about a quarter. <span class="ev ev1">Well established</span> Moving muscles also helps blood flow, blood sugar control, mood and sleep. <span class="ev ev2">Good evidence</span></p>
+<h3 id="a-gentle-seated-routine">A gentle seated routine</h3>
+<p>Sit in a sturdy chair with your feet flat. Move slowly. Breathe normally. Do only what feels comfortable, and stop if anything hurts.</p>
+<table>
+
+<thead>
+<tr class="header">
+<th>Movement</th>
+<th>How to do it</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ankle pumps</td>
+<td>Point your toes down, then pull them up toward you</td>
+<td>10 times</td>
+</tr>
+<tr class="even">
+<td>Ankle circles</td>
+<td>Draw small circles with each foot</td>
+<td>5 each way</td>
+</tr>
+<tr class="odd">
+<td>Seated marching</td>
+<td>Lift one knee a little, then the other</td>
+<td>10 to 20 steps</td>
+</tr>
+<tr class="even">
+<td>Heel and toe raises</td>
+<td>Lift your heels, then lift your toes</td>
+<td>10 times</td>
+</tr>
+<tr class="odd">
+<td>Shoulder rolls</td>
+<td>Roll shoulders up, back and down</td>
+<td>5 times</td>
+</tr>
+<tr class="even">
+<td>Arm raises</td>
+<td>Lift arms forward to shoulder height, or as high as is comfortable</td>
+<td>5 times</td>
+</tr>
+<tr class="odd">
+<td>Hand squeezes</td>
+<td>Squeeze a soft ball or rolled-up sock</td>
+<td>10 times each hand</td>
+</tr>
+<tr class="even">
+<td>Seated twist</td>
+<td>Turn gently to look over one shoulder, then the other</td>
+<td>3 each side</td>
+</tr>
+<tr class="odd">
+<td>Supported sit-to-stand</td>
+<td>Only if your clinician agrees: scoot forward, hands on armrests, stand, then sit slowly</td>
+<td>3 to 5 times</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wheelchair users:</strong> do the arm, shoulder, hand and twist movements. Add seated push-ups on the armrests or light band pulls if your therapist approves.</p>
+<p><strong>In bed:</strong> ankle pumps, hand squeezes and slow shoulder rolls can be done lying down.</p>
+<div class="box safety"><p class="box-title">Movement safety</p>
+<ul>
+<li>Use your walker, cane or brace if you have one.</li>
+<li>Stand only near a sturdy counter or chair, with someone nearby if your balance is unsteady.</li>
+<li>Wear non-slip shoes.</li>
+<li>Stop for chest pain, new shortness of breath, dizziness, or new weakness or numbness.</li>
+<li><strong>Low blood pressure when standing:</strong> stand up slowly and pause before walking.</li>
+<li><strong>Osteoporosis:</strong> avoid deep forward bending and twisting with weight. Ask a physical therapist.</li>
+<li><strong>After a fall, surgery or hospital stay:</strong> get a physical therapist’s plan first.</li>
+</ul>
+</div>
+<div class="box tryit"><p class="box-title">Try it: movement</p>
+<ul>
+<li><strong>Minimum step</strong> Ten ankle pumps, right now.</li>
+<li><strong>Comfortable step</strong> Three movements from the seated routine.</li>
+<li><strong>Extended step</strong> The full seated routine, or a short walk with your walking aid and a companion.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="mindfulness-quiet-moments">Mindfulness: quiet moments</h2>
+<p>Mindfulness means noticing what is happening right now, gently and without judging. Programs teaching it have helped with anxiety, low mood and pain in research trials. <span class="ev ev2">Good evidence</span> You do not need to empty your mind. Thoughts will come and go.</p>
+<div class="box tryit"><p class="box-title">Try it: quiet moments</p>
+<ul>
+<li><strong>Minimum step</strong> Put a hand on your chest or lap. Feel its warmth for three breaths.</li>
+<li><strong>Comfortable step</strong> Look out a window for two minutes. Notice colors, movement and light.</li>
+<li><strong>Extended step</strong> Listen to one track from the Nervous System Hike playlist, or to music you love.</li>
+</ul>
+</div>
+<p>You can keep your eyes open. You can focus on sounds instead of your body. You can stop any time.</p>
+<h3 id="connection-matters">Connection matters</h3>
+<p>Talking with a friend, joining a group, helping someone, or sharing a meal can lift mood and give meaning to the day. <span class="ev ev3">Early research</span> If you feel lonely or low most days, tell your doctor or a trusted person.</p>
+<div class="pb"></div>
+<h2 id="sleep-and-rest">Sleep and rest</h2>
+<p>Sleep is when the body repairs itself. Adults 65 and over are generally advised to get 7 to 8 hours. <span class="ev ev2">Good evidence</span> Many older adults wake more at night. That is common, but very poor sleep is worth discussing with your doctor.</p>
+<ul>
+<li>Keep a regular wake-up time.</li>
+<li>Get daylight in the morning.</li>
+<li>If you nap, keep it short and earlier in the afternoon.</li>
+<li>Keep the bedroom dark and cool, with a night-light on the path to the bathroom.</li>
+<li>Keep caffeine to the morning or early afternoon.</li>
+</ul>
+<div class="box science"><p class="box-title">Talk to your doctor about</p>
+<ul>
+<li>Loud snoring, gasping or pauses in breathing at night (possible sleep apnea).</li>
+<li>Morning headaches, very poor sleep, or breathlessness lying flat, especially with a neuromuscular disease such as ALS (possible nocturnal hypoventilation).</li>
+<li>Restless legs, pain that wakes you, or needing to urinate many times a night.</li>
+<li>Sleep medicines, which can raise the risk of falls in older adults.</li>
+</ul>
+</div>
+<div class="box tryit"><p class="box-title">Try it: sleep</p>
+<ul>
+<li><strong>Minimum step</strong> Turn off the overhead light an hour before bed and use a lamp.</li>
+<li><strong>Comfortable step</strong> Keep the same wake-up time all week.</li>
+<li><strong>Extended step</strong> A 15-minute wind-down: soft light, warm drink without caffeine, gentle breathing.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="special-precautions">Special precautions</h2>
+<p>These notes help you talk with your care team. Supportive habits can help how you feel day to day. <strong>They do not replace medical treatment.</strong></p>
+<table>
+
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>What to keep in mind</th>
+<th>Who to ask</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parkinson’s disease</td>
+<td>Freezing and falls; medicine timing with meals and movement; voice and swallowing changes</td>
+<td>Neurologist, physical and speech therapist</td>
+</tr>
+<tr class="even">
+<td>ALS and other neuromuscular disease</td>
+<td>Conserve energy; weak breathing muscles; swallowing; never push to fatigue</td>
+<td>ALS or neuromuscular clinic, respiratory therapist</td>
+</tr>
+<tr class="odd">
+<td>Alzheimer’s and dementia</td>
+<td>Simple, familiar routines; daylight; supervised walking; hydration reminders</td>
+<td>Doctor, occupational therapist, caregiver support</td>
+</tr>
+<tr class="even">
+<td>Multiple sclerosis</td>
+<td>Heat can worsen symptoms; pace activity; cool down</td>
+<td>Neurologist, physical therapist</td>
+</tr>
+<tr class="odd">
+<td>Stroke</td>
+<td>Balance and one-sided weakness; follow rehab plan</td>
+<td>Rehab team</td>
+</tr>
+<tr class="even">
+<td>Heart disease or heart failure</td>
+<td>Know your safe activity level; fluid and salt limits; watch for swelling and breathlessness</td>
+<td>Cardiologist, cardiac rehab</td>
+</tr>
+<tr class="odd">
+<td>COPD and lung disease</td>
+<td>Pursed-lip breathing; pace activity; use oxygen as prescribed</td>
+<td>Pulmonologist, respiratory therapist</td>
+</tr>
+<tr class="even">
+<td>Diabetes</td>
+<td>Lows during or after activity; foot care; regular meals</td>
+<td>Diabetes care team, dietitian</td>
+</tr>
+<tr class="odd">
+<td>High fall risk</td>
+<td>Clear paths, night-lights, good shoes, aids, balance training</td>
+<td>Physical therapist, doctor (review medicines)</td>
+</tr>
+<tr class="even">
+<td>ME/CFS, long COVID, long-lasting symptoms after Lyme disease</td>
+<td>Post-exertional malaise; pacing and rest come first</td>
+<td>A clinician experienced in these conditions</td>
+</tr>
+</tbody>
+</table>
+<div class="pb"></div>
+<h2 id="for-caregivers">For caregivers</h2>
+<p>You matter too. Caring for someone takes enormous energy.</p>
+<ul>
+<li><strong>You are not responsible for fixing it.</strong> Your presence is the gift.</li>
+<li><strong>Invite, do not push.</strong> “Would you like to sit by the window with me?” works better than “You should.”</li>
+<li><strong>Celebrate small things.</strong> Five ankle pumps is a win.</li>
+<li><strong>Do it together.</strong> Breathe together, sip water together, listen to music together.</li>
+<li><strong>Take your own minimum step.</strong> One slow breath, a glass of water, a minute outside.</li>
+<li><strong>Ask for help.</strong> Respite care, support groups and family members can share the load.</li>
+</ul>
+<div class="box tryit"><p class="box-title">Try it: for you, the caregiver</p>
+<ul>
+<li><strong>Minimum step</strong> One long, slow breath out before you walk into the room.</li>
+<li><strong>Comfortable step</strong> Five minutes outdoors for yourself today.</li>
+<li><strong>Extended step</strong> Call or message someone who can give you a few hours off this week.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="my-gentle-day">My gentle day</h2>
+<p>Check what you did, or leave it blank. Blank is fine.</p>
+<div class="trackerwrap"><table class="tracker">
+<thead>
+<tr class="header">
+<th>Today</th>
+<th>Yes</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Light by a window</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A few gentle breaths</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Water</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Protein at a meal</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Gentle movement</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A quiet moment</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Rest when I needed it</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Time with someone</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>How I feel today (circle): <strong>Low · Okay · Good</strong></p>
+<p>One thing I am glad about today:</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<div class="pb"></div>
+<h2 id="when-to-get-help">When to get help</h2>
+<p><strong>Call 911</strong> (or your local emergency number) for chest pain or pressure; face drooping, arm weakness or trouble speaking; severe trouble breathing; fainting; or a fall with injury or inability to get up. If you are thinking about harming yourself, call 911, or in the U.S. call or text <strong>988</strong>.</p>
+<p><strong>Call your doctor soon</strong> for new or worse breathlessness, swelling, unexplained weight loss, choking with food or drink, new confusion, falls, or feeling low most days.</p>
+<div class="qr"><div><img src="data:image/png;base64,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" alt="QR code for The book"><b>The book</b><br>www.amazon.com/dp/B0HPHT1LFN</div><div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKCAIAAAD0S4FSAAAGxUlEQVR4Xu3dy9HrRBRGUS6QB4EQP4EQCGWKGaMuuB+N7P2vNbceLe3qySn52+v1+gEo+rF4U8Bf5A1Z8oYseUOWvCFL3pAlb8iSN2TJG7LkDVnyhix5Q5a8IUvekCVvyJI3ZMkbsuQNWfKGrJ+XO/vpl1+Xn7+hP37/7buv6rway5HP7p13OfLybixrtZz3PS2rYfeGLHlDlrwhS96QJW/IkjdkyRuy5A1Z8oasaWrtbJm2uecTp5qWa15+e36C9458z1d7J+3ekCVvyJI3ZMkbsuQNWfKGLHlDlrwhS96QdXFq7WyZeTr7xMmke9e8HHl5RvfOuxz5q72Tdm/IkjdkyRuy5A1Z8oYseUOWvCFL3pAlb8h6bGqtZ5mmuvdfnO85ecb/w+4NWfKGLHlDlrwhS96QJW/IkjdkyRuy5A1Zptb+J8tc2j33/gP0bJnw45+ze0OWvCFL3pAlb8iSN2TJG7LkDVnyhix5Q9ZjU2ufOLf01b5btjyj81p94gzfJ7J7Q5a8IUvekCVvyJI3ZMkbsuQNWfKGLHlD1sWptWXG6xMt3y1b5sOW857dmy1brnlZq6/2Ttq9IUvekCVvyJI3ZMkbsuQNWfKGLHlDlrwha5paW+aHPpH7/btlAuypebivxu4NWfKGLHlDlrwhS96QJW/IkjdkyRuy5A1Z316v13ff3L3Zo+XIyzTV8g2ws/eceFvW+Z6nnuB7PqOF3Ruy5A1Z8oYseUOWvCFL3pAlb8iSN2TJG7Kmb60tnpqXWiaTlpm2e5NYZ8t5P9G99+oTj2z3hix5Q5a8IUvekCVvyJI3ZMkbsuQNWfKGrIvfWjtbJsDuHXmZaXtqPmy55rNlTmtZjeXdeGo1Fveu2e4NWfKGLHlDlrwhS96QJW/IkjdkyRuy5A1ZF7+1dm/26DwR1Zu1WibAlt8u01TL01+e4Nm91ViOfI/dG7LkDVnyhix5Q5a8IUvekCVvyJI3ZMkbsqZvrd3znjNAyyTWMgH2lOUp3Fure1d1tszSPXXNdm/IkjdkyRuy5A1Z8oYseUOWvCFL3pAlb8iaptaWWZyz95zxWuaW3tNTd7S8Oe/5brwnuzdkyRuy5A1Z8oYseUOWvCFL3pAlb8iSN2RNU2tn9yailiMvv13ud3FvTmuZHls89SW25bxPWZ6+3Ruy5A1Z8oYseUOWvCFL3pAlb8iSN2TJG7J+furOnpoeW+aWlvmh5bdny+TZshr3PHVVy3nv/XZh94YseUOWvCFL3pAlb8iSN2TJG7LkDVnyhqzHptaWKZ+ze0de5sPuTektlqt66rfL01/cmzu8x+4NWfKGLHlDlrwhS96QJW/IkjdkyRuy5A1Zj/1D6OIT54eWGa97lqtafnvPMlm4zDsu7+S9lbR7Q5a8IUvekCVvyJI3ZMkbsuQNWfKGLHlD1vSttWXaZvnt2TK3dM+9iahlJZdZq+UpLOddnu+9p7Csxj12b8iSN2TJG7LkDVnyhix5Q5a8IUvekCVvyJqm1pbZo2V+aLGcd/nt2bKSi2XibXHvvPee0Seye0OWvCFL3pAlb8iSN2TJG7LkDVnyhix5Q9b0D6HL7NG9L2adOe9/5d6k3fKM7lnm4e6t1ZndG7LkDVnyhix5Q5a8IUvekCVvyJI3ZMkbsqapta9mmdK7595VLdNjy5zWvTs6W867rNXZspJ2b8iSN2TJG7LkDVnyhix5Q5a8IUvekCVvyJr+IfTepM5TzhNCy/zQ2b2VXCaxzu6txuLe/S6r8dRV2b0hS96QJW/IkjdkyRuy5A1Z8oYseUOWvCFrmlo7+8SpprOnZo8WTz2Fp9bq3v3emyy8x+4NWfKGLHlDlrwhS96QJW/IkjdkyRuy5A1ZF6fWzu7NAN2bWzof+T3v6N5V3TvyU2/O2b336t6En90bsuQNWfKGLHlDlrwhS96QJW/IkjdkyRuyHpta+0TLdNFTM15n9yaxzpaVXI68uPcE7z0FuzdkyRuy5A1Z8oYseUOWvCFL3pAlb8iSN2SZWvsX7k0XLV9xu3dVn2hZjafm0u7N8Nm9IUvekCVvyJI3ZMkbsuQNWfKGLHlDlrwh69vr9frum7s3bXPPJ17ze7q3ksuRl8mzZeLtbLmjhd0bsuQNWfKGLHlDlrwhS96QJW/IkjdkyRuyLn5rbZkfek/LHS1fUztbjnxvTuue5SmcPTVbdo/dG7LkDVnyhix5Q5a8IUvekCVvyJI3ZMkbsqZvrQHvzO4NWfKGLHlDlrwhS96QJW/IkjdkyRuy5A1Z8oYseUOWvCFL3pAlb8iSN2TJG7LkDVnyhix5Q9af/1g5x1zeWUsAAAAASUVORK5CYII=" alt="QR code for The app"><b>The app</b><br>thenervoussystemhike.com</div><div><img src="data:image/png;base64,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" alt="QR code for Meditation &amp; breathwork"><b>Meditation &amp; breathwork</b><br>music.youtube.com/playlist?list=PLe9g_e8Couco</div></div>
+<section class="closing"><h2>Your hike is yours.</h2>
+<p>It doesn’t matter how fast you move, how far you travel or how your journey compares to someone else’s.</p>
+<p>Some days, your hike may be a walk through the mountains. Other days, it may be getting out of bed, opening a window, taking a peaceful breath or nourishing your body.</p>
+<p>Some days, your most meaningful step may be allowing yourself to rest.</p>
+<p><strong>All of those moments matter.</strong></p>
+<p>Start where you are.<br>Use what you have.<br>Honor what your body is telling you.</p>
+<p><strong>One breath. One choice. One step at a time.</strong></p>
+<p class="sign">Welcome to The Nervous System Hike.</p></section>
+</main></body></html>

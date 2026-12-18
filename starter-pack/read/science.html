@@ -1,0 +1,871 @@
+<!doctype html><html lang="en" class=""><head><meta charset="utf-8"><link rel="icon" href="/icon-192.png" type="image/png"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Nervous System Hike · Scientific Research Companion</title><style>/* The Nervous System Hike — Starter Pack shared styles
+   Palette from the approved social brief (Nov 17, 2026): navy 2,30,58 · tan 233,214,180 · cream 249,239,214 · gold 235,182,70 · baby blue 150,214,240. Typeface: Inter. */
+:root{
+  --navy:#021E3A; --navy2:#0B3358; --tan:#E9D6B4; --cream:#F9EFD6; --paper:#FFFDF8;
+  --gold:#EBB646; --gold-dk:#8A5F00; --blue:#96D6F0; --blue-lt:#E4F4FB; --sage:#2F5D50; --sage-lt:#E5EFEA;
+  --ink:#1B2430; --muted:#4A5666; --rule:#D9CBB0;
+  --base:11pt; --lh:1.55;
+}
+@page{ size:Letter; margin:0.7in 0.75in 0.8in 0.75in; }
+*{box-sizing:border-box}
+html{font-size:var(--base)}
+body{font-family:Inter,"Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);line-height:var(--lh);margin:0;background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:7.1in;margin:0 auto;padding:0}
+@media screen{ main{padding:24px 20px 80px;max-width:760px} body{background:#fff} }
+h1,h2,h3,h4{color:var(--navy);line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+h1{font-size:2.1rem;margin:0 0 .4rem}
+h2{font-size:1.55rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--gold)}
+h3{font-size:1.18rem;margin:1.2rem 0 .35rem}
+h4{font-size:1rem;margin:1rem 0 .25rem;color:var(--navy2)}
+p{margin:.45rem 0 .7rem}
+a{color:var(--navy2)}
+strong{color:var(--navy)}
+ul,ol{padding-left:1.3rem;margin:.3rem 0 .8rem} li{margin:.18rem 0}
+blockquote{margin:1rem 0;padding:.7rem 1rem;border-left:4px solid var(--gold);background:var(--cream);color:var(--navy);font-size:1.02rem}
+blockquote p{margin:.2rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:1.2rem 0}
+.pb{break-before:page;page-break-before:always}
+.keep{break-inside:avoid}
+figure{margin:1rem 0 1.2rem;break-inside:avoid;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem;text-align:left}
+.concept{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-dk);border:1px solid var(--gold);border-radius:3px;padding:0 .35rem;margin-right:.35rem}
+
+/* Cover */
+.cover{height:11in;width:8.5in;background:var(--navy);color:var(--cream);position:relative;overflow:hidden;break-after:page;padding:1.1in .9in}
+@media screen{.cover{width:100%;height:auto;min-height:560px;border-radius:14px;padding:48px 32px 260px;margin-bottom:28px}}
+.cover .kicker{color:var(--blue);font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:.85rem}
+.cover .title{color:var(--tan);font-size:3.1rem;font-weight:800;line-height:1.05;margin:.8rem 0 .5rem;letter-spacing:-.02em}
+.cover .rule{width:90px;height:3px;background:var(--gold);margin:1rem 0 1.1rem}
+.cover .edition{color:var(--cream);font-size:1.7rem;font-weight:600;margin:0}
+.cover .for{color:var(--cream);opacity:.9;font-size:1.02rem;max-width:5.2in;margin-top:.5rem}
+.cover .tag{color:var(--blue);font-size:1.05rem;margin-top:1.4rem}
+.cover .free{display:inline-block;margin-top:1.4rem;border:1px solid var(--gold);color:var(--gold);padding:.25rem .7rem;border-radius:999px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.cover .art{position:absolute;left:0;right:0;bottom:0}
+.cover .art svg{width:100%;height:auto;display:block}
+.cover .byline{position:absolute;left:.9in;bottom:.55in;color:var(--tan);font-size:.85rem;z-index:2}
+@media screen{.cover .byline{left:32px;bottom:20px}}
+
+/* Callout boxes */
+.box{border-radius:10px;padding:.75rem 1rem .6rem;margin:1rem 0;break-inside:avoid}
+.box > :first-child{margin-top:0}
+.box-title{font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 .35rem}
+.tryit{background:var(--blue-lt);border:1px solid #BFE3F3}
+.tryit .box-title{color:var(--navy2)}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin:.4rem 0 .3rem}
+.step{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem}
+.step b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+.step p{margin:.1rem 0}
+.safety{background:#FFF6E3;border:1px solid var(--gold);border-left:6px solid var(--gold)}
+.safety .box-title{color:var(--gold-dk)}
+.science{background:var(--sage-lt);border:1px solid #C7DDD3}
+.science .box-title{color:var(--sage)}
+.mike{background:var(--cream);border:1px solid var(--tan)}
+.mike .box-title{color:var(--navy)}
+.fact{background:#fff;border:2px dashed var(--blue)}
+.fact .box-title{color:var(--navy2)}
+.pro{background:#F3F1FA;border:1px solid #D4CFEA}
+.pro .box-title{color:#3D3470}
+
+/* Evidence tags */
+.ev{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:.02rem .5rem;margin:0 .2rem;vertical-align:1px;white-space:nowrap;border:1px solid}
+.ev1{background:#E2F0E8;color:#1E5038;border-color:#A9CDB8}
+.ev2{background:#E6F2FA;color:#123F63;border-color:#AFD3EA}
+.ev3{background:#FFF4D6;color:#6B4A00;border-color:#E9CB7C}
+.ev4{background:#F3EAF6;color:#5A2F6B;border-color:#D7BFE0}
+.ev5{background:#F2F2F2;color:#3A3A3A;border-color:#C9C9C9}
+.legend{font-size:.85rem}
+.legend .ev{margin:.15rem .2rem .15rem 0}
+
+/* Writing space and trackers */
+.lines{margin:.4rem 0 1rem}
+.lines div{border-bottom:1px solid #C9BFA9;height:1.9em}
+table{width:100%;border-collapse:collapse;margin:.6rem 0 1rem;font-size:.9rem;break-inside:auto}
+th,td{border:1px solid #CFC3AA;padding:.35rem .45rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:var(--cream);font-weight:600}
+tbody tr:nth-child(even) td{background:#FBF6EA}
+.tracker td{height:2.1em}
+.tracker td:first-child{font-weight:600;color:var(--navy);width:28%}
+.small{font-size:.85rem;color:var(--muted)}
+.center{text-align:center}
+.cols2{columns:2;column-gap:1.4rem}
+.cols2 > *{break-inside:avoid}
+.toc ol{columns:2;column-gap:1.5rem}
+.closing{background:var(--navy);color:var(--cream);border-radius:14px;padding:1.6rem 1.6rem 1.2rem;margin-top:1rem;break-inside:avoid}
+.closing h2{color:var(--tan);border-bottom-color:var(--gold);margin-top:0}
+.closing p{color:var(--cream);margin:.35rem 0}
+.closing strong{color:var(--tan)}
+.closing .sign{color:var(--blue);margin-top:.9rem;font-weight:600}
+.qr{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;margin:.8rem 0}
+.qr div{flex:1 1 30%;text-align:center;font-size:.8rem;color:var(--muted)}
+.qr img{width:1.15in;height:1.15in;display:block;margin:0 auto .25rem}
+.ref{font-size:.82rem;line-height:1.4}
+.ref li{margin:.25rem 0}
+.register{font-size:.74rem}
+.register td,.register th{padding:.25rem .3rem}
+
+/* Kids edition */
+html.kids{--base:12.5pt}
+body.kids h2{border-bottom:3px dotted var(--blue)}
+body.kids .box{border-radius:16px}
+/* Large print */
+html.lp{--base:17pt;--lh:1.6}
+body.lp .steps{grid-template-columns:1fr}
+body.lp table{font-size:.85rem}
+body.lp .cover .title{font-size:2.6rem}
+html.gentle{--base:12pt}
+html.gentle.lp{--base:17pt;--lh:1.6}
+@media screen and (max-width:640px){ .steps{grid-template-columns:1fr} .cols2,.toc ol{columns:1} .cover .title{font-size:2.3rem} }
+@media print{ a{text-decoration:none} body{background:#fff} }
+.legend ul{list-style:none;padding:0} .legend li{margin:.3rem 0}
+body.coverpage main{max-width:none;padding:0;margin:0}
+.register table{table-layout:fixed;width:100%}
+.register table{font-size:.7rem} .register td,.register th{overflow-wrap:break-word}
+.register th:nth-child(1){width:4%}.register th:nth-child(2){width:29%}.register th:nth-child(3){width:12%}.register th:nth-child(4){width:9%}
+.register th:nth-child(5){width:11%}.register th:nth-child(6){width:14%}.register th:nth-child(7){width:6%}.register th:nth-child(8){width:15%}
+.lines{break-before:avoid}
+h2,h3,h4{break-after:avoid;page-break-after:avoid}
+
+.tryit ul{list-style:none;padding:0;margin:.35rem 0 .2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.tryit li{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem;margin:0}
+.tryit li > strong:first-child{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+body.lp .tryit ul{grid-template-columns:1fr}
+@media screen and (max-width:640px){.tryit ul{grid-template-columns:1fr}}
+</style></head>
+<body class=""><main><div class="webcover"><section class="cover"><div class="kicker">The Nervous System Hike</div>
+<div class="title">Scientific Research Companion</div><div class="rule"></div>
+<p class="edition">Small Steps. Real Life. Your Own Pace.</p>
+<p class="for">The evidence behind every foundation, with references, evidence levels, limits, and the scientific and safety review register.</p>
+<div class="free">Free to read, print and share</div>
+<p class="for" style="margin-top:1.6rem;color:#E9D6B4">Mike Brenneman · Mike on a Hike · Not medical advice</p>
+<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 300" aria-hidden="true"><rect width="850" height="300" fill="#021E3A"/><circle cx="610" cy="150" r="46" fill="none" stroke="#EBB646" stroke-width="2"/><circle cx="610" cy="150" r="60" fill="none" stroke="#EBB646" stroke-opacity="0.35" stroke-width="1"/><circle cx="610" cy="150" r="74" fill="none" stroke="#EBB646" stroke-opacity="0.30" stroke-width="1"/><circle cx="610" cy="150" r="88" fill="none" stroke="#EBB646" stroke-opacity="0.25" stroke-width="1"/><circle cx="610" cy="150" r="102" fill="none" stroke="#EBB646" stroke-opacity="0.20" stroke-width="1"/><circle cx="610" cy="150" r="116" fill="none" stroke="#EBB646" stroke-opacity="0.15" stroke-width="1"/><circle cx="610" cy="150" r="130" fill="none" stroke="#EBB646" stroke-opacity="0.10" stroke-width="1"/><path d="M0,300 L0,215 L120,140 L190,185 L300,90 L395,170 L470,128 L560,200 L650,150 L760,210 L850,165 L850,300 Z" fill="#0B3358"/><path d="M0,300 L0,250 L90,205 L170,232 L260,175 L360,225 L450,190 L540,240 L640,210 L740,245 L850,220 L850,300 Z" fill="#082847"/><path d="M0,262 C140,244 260,276 420,256 S700,272 850,252" fill="none" stroke="#96D6F0" stroke-opacity="0.50" stroke-width="1"/><path d="M0,268 C140,250 260,282 420,262 S700,278 850,258" fill="none" stroke="#96D6F0" stroke-opacity="0.45" stroke-width="1"/><path d="M0,274 C140,256 260,288 420,268 S700,284 850,264" fill="none" stroke="#96D6F0" stroke-opacity="0.40" stroke-width="1"/><path d="M0,280 C140,262 260,294 420,274 S700,290 850,270" fill="none" stroke="#96D6F0" stroke-opacity="0.35" stroke-width="1"/><path d="M0,286 C140,268 260,300 420,280 S700,296 850,276" fill="none" stroke="#96D6F0" stroke-opacity="0.30" stroke-width="1"/><path d="M0,292 C140,274 260,306 420,286 S700,302 850,282" fill="none" stroke="#96D6F0" stroke-opacity="0.25" stroke-width="1"/><path d="M0,298 C140,280 260,312 420,292 S700,308 850,288" fill="none" stroke="#96D6F0" stroke-opacity="0.20" stroke-width="1"/><path d="M300,90 L395,170 M190,185 L300,90" stroke="#E9D6B4" stroke-opacity=".35" stroke-width="1.5" fill="none"/><path d="M40,282 C160,270 220,250 300,240 S470,222 560,205" stroke="#EBB646" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/></svg></div></section></div><h2 id="about-this-companion">About this companion</h2>
+<p>This document sits behind the public editions of the Starter Pack. It explains the science in more depth, lists the sources, labels how strong each piece of evidence is, and records what still needs review by qualified professionals.</p>
+<div class="box science"><p class="box-title">How the evidence was gathered (December 15, 2026)</p>
+<ul>
+<li><strong>Sources searched:</strong> PubMed records, Cochrane reviews, World Health Organization, American Heart Association, American Academy of Sleep Medicine and Sleep Research Society, National Sleep Foundation, NICE (UK), American Academy of Dermatology, and peer-reviewed journals.</li>
+<li><strong>Priority:</strong> systematic reviews, meta-analyses, randomized controlled trials, consensus guidelines and established human physiology.</li>
+<li><strong>Verification:</strong> each numbered reference was checked against a PubMed record, the publisher’s page, an institutional repository or the issuing organization’s page during this session, for title, authors, journal, year and, where the record shows them, volume, pages and DOI. References 6, 13 and 23 are organizational or bookshelf documents without DOIs. Numbers quoted in the editions were checked against the abstract or guideline text. An independent second-reader audit was run on all editions and its corrections applied.</li>
+<li><strong>Limits:</strong> this is a structured evidence review, not a formal systematic review. Most studies were appraised from abstracts, guideline summaries and publisher pages, not full-text critical appraisal. No GRADE assessment was done here except where a source reported its own. Basic physiology is cited to standard textbook knowledge; specific textbook citations should be added at professional review.</li>
+<li><strong>Not medical advice:</strong> nothing here is a treatment recommendation.</li>
+</ul>
+</div>
+<h3 id="evidence-levels">Evidence levels</h3>
+<table>
+
+<thead>
+<tr class="header">
+<th>Level used in this companion</th>
+<th>Meaning</th>
+<th>Tag in the public editions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Established scientific knowledge</td>
+<td>Core physiology or biochemistry taught in standard textbooks</td>
+<td><span class="ev ev1">Well established</span></td>
+</tr>
+<tr class="even">
+<td>Strong clinical evidence</td>
+<td>Consistent systematic reviews or large high-quality trials in people</td>
+<td><span class="ev ev1">Well established</span> or <span class="ev ev2">Good evidence</span></td>
+</tr>
+<tr class="odd">
+<td>Preliminary human research</td>
+<td>Small, short, single or mixed human studies; observational links</td>
+<td><span class="ev ev3">Early research</span></td>
+</tr>
+<tr class="even">
+<td>Animal and laboratory research</td>
+<td>Cells, tissues or animals; not confirmed in people</td>
+<td><span class="ev ev4">Mostly lab or animal research</span></td>
+</tr>
+<tr class="odd">
+<td>Plausible biological mechanism</td>
+<td>Fits known biology but not shown to produce a clinical benefit</td>
+<td><span class="ev ev5">Still being tested</span></td>
+</tr>
+<tr class="even">
+<td>Unproven hypothesis</td>
+<td>An idea under investigation</td>
+<td><span class="ev ev5">Still being tested</span></td>
+</tr>
+</tbody>
+</table>
+<p>Two rules were applied throughout: <strong>association is not causation</strong>, and <strong>a mechanism is not proof of a benefit</strong>.</p>
+<div class="pb"></div>
+<h2 id="foundation-zero-energy-and-mitochondria">Foundation Zero · Energy and mitochondria</h2>
+<p><strong>Established physiology.</strong> Mitochondria oxidize fuels derived from carbohydrate, fat and protein. Electrons pass along respiratory complexes I to IV of the inner mitochondrial membrane; the energy released pumps protons into the intermembrane space; protons flowing back through ATP synthase drive ATP production; oxygen is the final electron acceptor and is reduced to water. ATP is continuously recycled rather than stored in bulk. The adult brain is roughly 2% of body mass but accounts for roughly 20% of resting energy use, and neurons depend on a steady supply of glucose and oxygen.</p>
+<p><strong>Reactive oxygen species (ROS).</strong> ROS are normal by-products that act as signals for adaptation at physiological levels; sustained excess relative to antioxidant capacity is described as oxidative stress. This is established in principle. The editions avoid claims that any specific food, device or practice “reduces oxidative stress” in a clinically meaningful way.</p>
+<p><strong>Mitochondrial biogenesis.</strong> Regular endurance and other exercise increases mitochondrial content in human skeletal muscle; the adaptation reverses with detraining. Established.</p>
+<p><strong>What the editions do not claim.</strong> They do not attribute fatigue to “mitochondrial dysfunction.” Persistent fatigue has many causes (sleep disorders, anemia, thyroid disease, diabetes, depression, infection, post-viral syndromes including long COVID and ME/CFS, cardiopulmonary disease and medication effects), and the editions direct readers to clinical assessment.</p>
+<h2 id="foundation-one-light">Foundation One · Light</h2>
+<p><strong>Body clock physiology.</strong> Intrinsically photosensitive retinal ganglion cells containing melanopsin signal to the suprachiasmatic nucleus, the master circadian clock. Melanopsin is most sensitive to short-wavelength (blue-cyan) light, near 480 nm. Light in the biological morning tends to advance the clock; light in the biological evening and night tends to delay it and acutely suppresses melatonin. Established.</p>
+<p><strong>Evening room light.</strong> In a study of 116 healthy adults aged 18 to 30 living in a clinical research center, exposure to room light (under 200 lux) versus dim light (under 3 lux) in the 8 hours before bedtime suppressed melatonin, delayed melatonin onset in 99% of individuals, and shortened melatonin duration by about 90 minutes [2]. Strong evidence for the physiological effect in young healthy adults; effects on long-term health outcomes were not measured.</p>
+<p><strong>Expert consensus on daily light.</strong> An international expert consensus in 2022 set recommendations, expressed as melanopic equivalent daylight illuminance (melanopic EDI), for daytime, evening and nighttime indoor light to support physiology, sleep and wakefulness in healthy adults [1]. The public editions translate this as “bright days, dim evenings, dark nights” and do not quote lux thresholds, to avoid implying that readers need a light meter.</p>
+<p><strong>Sleep disruption and health.</strong> Short sleep and circadian misalignment are associated with impaired glucose regulation, mood and recovery (see Foundation Six). The broader idea that modern light environments contribute to population-level fatigue and metabolic problems is <strong>plausible but unproven</strong> and is labeled as such.</p>
+<p><strong>Screens.</strong> No compelling evidence was found that ordinary screen use damages mitochondria. The editions focus on screen timing and brightness in the evening.</p>
+<p><strong>Red and near-infrared light (photobiomodulation).</strong> The leading mechanistic hypothesis is absorption of red and near-infrared photons by cytochrome c oxidase, displacing inhibitory nitric oxide and increasing electron transport, membrane potential and ATP production, with downstream signaling via ROS, nitric oxide and calcium [3,4]. A 2020 review concluded that no reliable demonstration of a light-induced mechanistic effect on cytochrome c oxidase has been reported and that many studies were not reproducible or used wavelengths unlikely to act in vivo [5]. Classification: <strong>mechanism plausible and disputed; clinical benefit for general wellness unproven.</strong> Devices are presented as optional.</p>
+<p><strong>UV, vitamin D and skin.</strong> UV radiation is a known carcinogen. The American Academy of Dermatology recommends obtaining vitamin D from diet, fortified foods or supplements rather than from unprotected sun exposure or tanning, and states there is no validated safe UV threshold that maximizes vitamin D synthesis without increasing skin cancer risk [6]. The editions’ daylight advice concerns light reaching the eyes, not skin exposure.</p>
+<div class="pb"></div>
+<h2 id="foundation-two-breath">Foundation Two · Breath</h2>
+<p><strong>Established physiology.</strong> Oxygen is carried mainly bound to hemoglobin. Carbon dioxide is produced by cellular respiration and carried in blood largely as bicarbonate. Higher CO₂ and lower pH reduce hemoglobin’s oxygen affinity, favoring oxygen release in active tissue (the Bohr effect). Central and peripheral chemoreceptors respond chiefly to arterial CO₂ and pH; rising CO₂ is the main drive to breathe. Hyperventilation lowers arterial CO₂ (hypocapnia), causing respiratory alkalosis and cerebral vasoconstriction, with symptoms such as lightheadedness and paresthesia. Respiratory sinus arrhythmia (heart rate rising on inspiration and falling on expiration) reflects vagal modulation.</p>
+<p><strong>“CO₂ tolerance.”</strong> The editions explain that more ventilation is not always better and that the goal is normal regulation, not ever-higher CO₂. Claims that CO₂ tolerance training improves general health were <strong>not</strong> found to be supported by strong human evidence and are not made in the public editions.</p>
+<p><strong>Slow breathing.</strong> A systematic review of 15 studies in healthy people found that slow breathing techniques (under 10 breaths per minute) were associated with increased heart rate variability and respiratory sinus arrhythmia, along with changes in central nervous system activity and psychological state [7]. Good evidence for acute autonomic effects; long-term clinical outcomes less certain.</p>
+<p><strong>Breathwork and stress.</strong> A meta-analysis of 12 randomized controlled trials (785 adults) found breathwork was associated with lower self-reported stress than control conditions, with a small-to-medium effect (Hedges’ g = −0.35, 95% CI −0.55 to −0.14). Most studies had moderate risk of bias [8].</p>
+<p><strong>Cyclic sighing.</strong> A remote randomized trial compared three 5-minute daily breathing practices with mindfulness meditation over one month. Exhale-focused cyclic sighing produced greater improvement in mood and greater reduction in respiratory rate than mindfulness meditation [9]. Single trial, self-selected online sample: preliminary.</p>
+<p><strong>Coherent breathing.</strong> In the largest randomized placebo-controlled trial to date (400 adults online, about 10 minutes a day for 4 weeks), coherent breathing at about 5.5 breaths per minute was no better than a matched placebo breathing exercise at 12 breaths per minute for stress, anxiety, depression or well-being; both groups improved over time [10]. The editions report this null result.</p>
+<p><strong>Nasal breathing and humming.</strong> The paranasal sinuses are major producers of nitric oxide. In 10 healthy adults, nasal nitric oxide rose about 15-fold during humming compared with quiet exhalation [11]. This is a physiological measurement; no clinical benefit is claimed.</p>
+<p><strong>Buteyko and breathing retraining.</strong> A Cochrane review of 22 trials (2,880 adults with mild to moderate asthma; 14 yoga-based, with two trials involving Buteyko, plus Papworth and diaphragmatic methods) found breathing exercises may improve quality of life and hyperventilation symptoms, with probably little difference in asthma symptom control [12]. Evidence for Buteyko specifically is limited, so the editions label it preliminary. Not a replacement for asthma medication.</p>
+<p><strong>Alternate nostril breathing.</strong> Only small studies were identified in scoping; labeled preliminary.</p>
+<p><strong>Hyperventilation with breath holding.</strong> Voluntary hyperventilation before breath-hold swimming lowers CO₂, delays the urge to breathe and can cause loss of consciousness underwater (hypoxic or “shallow water” blackout) and drowning [13]. Fast breathing with breath holds is excluded from the Little Hikers and Gentle Hikers editions and carries water, bath, sauna, plunge and driving warnings in all editions.</p>
+<h2 id="foundation-three-food">Foundation Three · Food</h2>
+<p><strong>Established physiology.</strong> Insulin promotes glucose uptake in muscle and adipose tissue. Chronic hyperglycemia drives formation of advanced glycation end products, implicated in diabetic complications. Insulin resistance is associated with inflammation and oxidative stress. Tryptophan is the precursor of serotonin and melatonin; tyrosine is the precursor of dopamine and norepinephrine. Dietary intake of these amino acids does not translate simply into brain neurotransmitter levels, and the editions say so.</p>
+<p><strong>Sugars.</strong> WHO strongly recommends reducing free sugars to under 10% of total energy intake in adults and children, and conditionally recommends under 5%. Sugars naturally present in fresh fruit, vegetables and milk are not included because no adverse effects have been reported [14]. The American Heart Association considers it reasonable for children aged 2 to 18 to consume under 25 g (about 6 teaspoons) of added sugars per day and to avoid added sugars under age 2 [15].</p>
+<p><strong>Mixed meals and walking.</strong> That fiber, protein and fat slow postprandial glucose rises is established nutrition science; the glucose figure in the editions is explicitly an illustration with no data or units.</p>
+<p><strong>Protein in older adults.</strong> The PROT-AGE study group recommends an average intake of at least 1.0 to 1.2 g/kg/day for adults over 65, at least 1.2 g/kg/day for those who are active, and 1.2 to 1.5 g/kg/day for most older adults with acute or chronic disease, with exceptions for severe kidney disease [16].</p>
+<p><strong>Gut-brain axis.</strong> A major review describes two-way communication between gut microbes and the brain via the immune system, tryptophan metabolism, the vagus nerve and the enteric nervous system, involving microbial metabolites such as short-chain fatty acids; much of the causal evidence comes from animal models [17]. Classified as <strong>animal and early human research</strong>.</p>
+<p><strong>Food, mood and motivation.</strong> The editions avoid claims that sugar “destroys dopamine” or motivation. The suggestion that steadier meals may make the next healthy action feel easier is labeled <strong>preliminary</strong>.</p>
+<p><strong>Supplements.</strong> No supplement is recommended. Nutrient roles listed are textbook functions.</p>
+<div class="pb"></div>
+<h2 id="foundation-four-movement">Foundation Four · Movement</h2>
+<p><strong>Guidelines.</strong> WHO 2020 guidelines recommend 150 to 300 minutes of moderate-intensity (or 75 to 150 minutes of vigorous) aerobic activity weekly for adults, including people with chronic conditions or disability where able, muscle strengthening on 2 or more days, an average of 60 minutes per day of moderate-to-vigorous activity for children and adolescents, and reduced sedentary time across all ages; evidence was insufficient to set a sedentary threshold [18]. WHO’s launch message was that every type of movement counts.</p>
+<p><strong>Activity breaks and glucose.</strong> A meta-analysis of seven acute randomized crossover trials in adults (mostly with overweight or obesity) found that interrupting prolonged sitting with light-intensity walking reduced postprandial glucose and insulin, and that walking was superior to standing breaks [19]. Evidence is for single-day acute effects; long-term outcomes of brief bouts are not established. The editions’ “30 seconds to 10 minutes” table avoids specific biological promises for any duration.</p>
+<p><strong>Falls.</strong> A Cochrane review found exercise reduces the rate of falls by 23% in community-dwelling older adults (rate ratio 0.77, 95% CI 0.71 to 0.83; 12,981 participants, 59 studies; high-certainty evidence), with balance and functional exercise most effective [20].</p>
+<p><strong>Depression.</strong> A network meta-analysis of 218 randomized trials (14,170 participants) found walking or jogging, yoga, strength training and other modalities reduced depression, with effects proportional to prescribed intensity; yoga and strength training were best tolerated [21].</p>
+<p><strong>BDNF.</strong> A meta-analysis of 29 studies (1,111 participants) found exercise increases peripheral BDNF, with a moderate effect after a single session and smaller effects with regular training [22]. Peripheral BDNF is an indirect marker; links to specific cognitive benefits are not established.</p>
+<p><strong>Myokines and insulin sensitivity.</strong> Contraction-mediated glucose uptake and improved insulin sensitivity with training are established. Myokines are well documented as a class; many specific effects in humans remain under study.</p>
+<p><strong>Post-exertional malaise.</strong> NICE guideline NG206 (2021) requires post-exertional malaise for an ME/CFS diagnosis, advises people to stay within their energy limits, and states that programs based on fixed incremental increases in activity, such as graded exercise therapy, should not be offered as a treatment [23]. The editions distinguish ordinary training fatigue from PEM and present pacing and rest as legitimate steps.</p>
+<h2 id="foundation-five-mindfulness">Foundation Five · Mindfulness</h2>
+<p><strong>Meditation programs.</strong> A systematic review and meta-analysis found moderate evidence that mindfulness meditation programs improve anxiety, depression and pain, small to moderate reductions in multiple dimensions of psychological stress, and no evidence that meditation was better than active treatments such as drugs, exercise or other behavioral therapies [24].</p>
+<p><strong>Nature.</strong> In a cross-sectional analysis of nearly 20,000 adults in England, people reporting at least 120 minutes of recreational nature contact in the previous week were more likely to report good health and high well-being, with benefits peaking at 200 to 300 minutes and no difference between one long or several shorter visits [25]. Observational: association only.</p>
+<p><strong>Trauma-sensitive practice.</strong> Eyes-open options, external focus and freedom to stop are offered in all editions. Specific trauma-sensitive guidance should be reviewed by a trauma-informed clinician.</p>
+<p><strong>Social connection, gratitude and meaning.</strong> Presented as <strong>preliminary and observational</strong>. Specific references should be added at professional review.</p>
+<div class="pb"></div>
+<h2 id="foundation-six-sleep">Foundation Six · Sleep</h2>
+<p><strong>Established physiology.</strong> Sleep timing reflects the interaction of the circadian process and homeostatic sleep pressure (adenosine accumulation, antagonized by caffeine). Sleep cycles through NREM and REM stages roughly every 90 minutes. Sleep supports memory consolidation, immune and endocrine regulation, and glucose metabolism.</p>
+<p><strong>Duration.</strong> Children 6 to 12 should sleep 9 to 12 hours and teenagers 13 to 18 should sleep 8 to 10 hours per 24 hours (AASM consensus, endorsed by the American Academy of Pediatrics) [26]. Adults should sleep 7 or more hours per night regularly; sleeping less is associated with weight gain and obesity, diabetes, hypertension, heart disease and stroke, depression and other harms [27]. The National Sleep Foundation recommends 7 to 8 hours for adults 65 and older [28].</p>
+<p><strong>Glymphatic clearance.</strong> In live mice, natural sleep was associated with a 60% increase in interstitial space and faster clearance of β-amyloid [29]. Human relevance is under investigation; labeled <strong>animal research</strong>. Links between sleep and mitochondrial function in humans are labeled <strong>hypothesis</strong>.</p>
+<p><strong>Medical sleep disorders.</strong> The editions distinguish habits from insomnia disorder, obstructive sleep apnea and nocturnal hypoventilation (notably in neuromuscular disease such as ALS), and direct readers to clinical evaluation.</p>
+<h2 id="how-the-foundations-connect">How the foundations connect</h2>
+<p>The connection diagrams and the feedback loop are conceptual. Each link in the six chains is supported by the evidence above at the level stated there; the chains as a whole are a teaching model, not a tested causal pathway. The loop is explicitly described as two-way and influenced by genetics, illness, injury, socioeconomic factors and chance, and the editions state that illness, disability, depression and fatigue are not caused by a lack of discipline.</p>
+<div class="pb"></div>
+<h2 id="safety-and-contraindications-summary">Safety and contraindications summary</h2>
+<table>
+
+<thead>
+<tr class="header">
+<th>Practice</th>
+<th>Do not do, or ask a clinician first</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Slow breathing</td>
+<td>Stop if dizzy, tingly or anxious. Clinician first: pregnancy, heart or lung disease, epilepsy, fainting history, panic disorder, neuromuscular respiratory weakness.</td>
+</tr>
+<tr class="even">
+<td>Fast breathing or breath holds</td>
+<td>Never in or near water, in a bath, sauna or plunge, or while driving. Excluded for children and the Gentle edition.</td>
+</tr>
+<tr class="odd">
+<td>Sauna</td>
+<td>Clinician first: heart disease, uncontrolled or low blood pressure, fainting history, pregnancy, epilepsy, multiple sclerosis. No alcohol. Exit at dizziness, nausea, pounding headache or confusion. Heat can worsen MS symptoms.</td>
+</tr>
+<tr class="even">
+<td>Cold water</td>
+<td>Clinician first: heart disease, high blood pressure, Raynaud’s, neuropathy, cold urticaria, pregnancy. Never alone in open water; no hyperventilation or breath holding.</td>
+</tr>
+<tr class="odd">
+<td>Movement</td>
+<td>Stop for chest pain, severe breathlessness, dizziness, palpitations or new weakness. Clinician or PT first after falls, surgery, hospitalization, or with osteoporosis, heart or lung disease, diabetes or neurological disease. Pacing for PEM.</td>
+</tr>
+<tr class="even">
+<td>Food changes</td>
+<td>Clinician or dietitian first: diabetes medicines, kidney, liver or heart disease, pregnancy, swallowing disorders, eating disorders, unintended weight loss, Parkinson’s medicine timing.</td>
+</tr>
+<tr class="odd">
+<td>Light</td>
+<td>Never look at the sun. Clinician first for light boxes with eye disease, bipolar disorder or photosensitizing medicines. Night-lights for fall safety.</td>
+</tr>
+<tr class="even">
+<td>Supplements</td>
+<td>Not recommended unless a clinician advises; interactions and toxicity possible.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="items-requiring-professional-review">Items requiring professional review</h2>
+<ul>
+<li><strong>Physician (primary care, cardiology, pulmonology, neurology):</strong> all safety boxes; condition table in the Gentle edition; sauna and cold guidance carried from the book; breathing contraindication list.</li>
+<li><strong>Pediatrician or pediatric specialist:</strong> all of Little Hikers, including the jumping-jack heart experiment, belly breathing and food messages.</li>
+<li><strong>Registered dietitian:</strong> food tables, budget swaps, protein guidance and swallowing, kidney and diabetes notes.</li>
+<li><strong>Physical therapist:</strong> movement library, seated routine, supported sit-to-stand, osteoporosis and fall notes, PEM pacing language.</li>
+<li><strong>Respiratory therapist:</strong> pursed-lip and humming breaths, COPD and neuromuscular breathing notes, nocturnal hypoventilation signs.</li>
+<li><strong>Speech-language pathologist:</strong> swallowing guidance.</li>
+<li><strong>Trauma-informed mental health clinician:</strong> mindfulness wording and crisis signposting.</li>
+<li><strong>Accessibility reviewer:</strong> large-print edition and screen-reader testing of PDFs.</li>
+</ul>
+<div class="pb"></div>
+<h2 id="scientific-and-safety-review-register">Scientific and safety review register</h2>
+<p>Confidence: <strong>H</strong> high, <strong>M</strong> moderate, <strong>L</strong> low. “Verified” means the source record was checked this session. “Textbook” means standard physiology, with a specific textbook citation still to be added. “Add source” means the claim is reasonable but its supporting reference was not verified in this pass and must be checked before release.</p>
+<div class="register">
+<table>
+
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Claim as used in the editions</th>
+<th>Level</th>
+<th>Source</th>
+<th>Population</th>
+<th>Limits</th>
+<th>Conf.</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Mitochondria make ATP from food and oxygen; oxygen is the final electron acceptor</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>All</td>
+<td>None material</td>
+<td>H</td>
+<td>Textbook</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Brain ≈2% of body weight, ≈20% of resting energy</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>Adults</td>
+<td>Approximate figures</td>
+<td>H</td>
+<td>Textbook</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Small ROS amounts act as signals; excess = oxidative stress</td>
+<td>Established (principle)</td>
+<td>Textbook</td>
+<td>All</td>
+<td>No practice claims made</td>
+<td>M</td>
+<td>Textbook</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Regular exercise increases muscle mitochondria; reverses with inactivity</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>Adults</td>
+<td>Degree varies</td>
+<td>H</td>
+<td>Textbook; add review</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Fatigue has many causes; not automatically mitochondrial</td>
+<td>Established</td>
+<td>Clinical consensus</td>
+<td>All</td>
+<td>—</td>
+<td>H</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Melanopsin cells most sensitive near 480 nm, signal the master clock</td>
+<td>Established</td>
+<td>[1], textbook</td>
+<td>All</td>
+<td>—</td>
+<td>H</td>
+<td>Verified [1]</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Evening room light delays melatonin onset and shortens duration</td>
+<td>Strong clinical</td>
+<td>[2]</td>
+<td>Healthy 18–30</td>
+<td>Lab setting</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Bright days, dim evenings, dark nights</td>
+<td>Strong (consensus)</td>
+<td>[1]</td>
+<td>Healthy adults</td>
+<td>Expert consensus</td>
+<td>M–H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Screens do not destroy mitochondria; timing matters</td>
+<td>Absence of evidence</td>
+<td>Search</td>
+<td>All</td>
+<td>Not a formal review</td>
+<td>M</td>
+<td>Note</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Modern light environment contributes to fatigue</td>
+<td>Hypothesis</td>
+<td>—</td>
+<td>—</td>
+<td>Unproven</td>
+<td>L</td>
+<td>Labeled</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Red/NIR acts via cytochrome c oxidase</td>
+<td>Mechanism (disputed)</td>
+<td>[3,4,5]</td>
+<td>Lab/animal</td>
+<td>Reproducibility concerns</td>
+<td>L</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Get vitamin D from diet, not deliberate UV</td>
+<td>Strong (guideline)</td>
+<td>[6]</td>
+<td>Healthy adults</td>
+<td>—</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Bohr effect; CO₂ main drive to breathe; hypocapnia effects</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>All</td>
+<td>—</td>
+<td>H</td>
+<td>Textbook</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Slow breathing raises HRV and RSA acutely</td>
+<td>Strong clinical</td>
+<td>[7]</td>
+<td>Healthy</td>
+<td>Short-term</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Breathwork lowers self-reported stress (small–medium)</td>
+<td>Strong clinical</td>
+<td>[8]</td>
+<td>Adults</td>
+<td>Moderate bias risk</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Cyclic sighing improved mood vs mindfulness</td>
+<td>Preliminary</td>
+<td>[9]</td>
+<td>Adults online</td>
+<td>Single trial</td>
+<td>L–M</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>Coherent breathing no better than placebo breathing</td>
+<td>Strong (single large RCT)</td>
+<td>[10]</td>
+<td>Adults online</td>
+<td>One trial; both arms improved</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>Humming raises nasal NO ≈15-fold</td>
+<td>Preliminary (physiology)</td>
+<td>[11]</td>
+<td>10 healthy adults</td>
+<td>No clinical outcome</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>Breathing retraining may help QoL and hyperventilation symptoms in asthma; Buteyko itself preliminary</td>
+<td>Moderate (Cochrane)</td>
+<td>[12]</td>
+<td>Adults, mild–moderate asthma</td>
+<td>Mostly yoga trials; only 2 Buteyko</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Hyperventilation before underwater breath holds can cause blackout and drowning</td>
+<td>Established (safety)</td>
+<td>[13]</td>
+<td>All swimmers</td>
+<td>—</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>Pursed-lip breathing is commonly taught for COPD (no benefit tag used)</td>
+<td>Clinical practice</td>
+<td>—</td>
+<td>COPD</td>
+<td>Evidence not reviewed</td>
+<td>M</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>Free sugars &lt;10% energy (strong), &lt;5% (conditional)</td>
+<td>Guideline</td>
+<td>[14]</td>
+<td>Adults, children</td>
+<td>—</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Children 2–18: &lt;25 g added sugar/day</td>
+<td>Guideline</td>
+<td>[15]</td>
+<td>Children</td>
+<td>Consensus statement</td>
+<td>M–H</td>
+<td>Verified (DOI to add)</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>Older adults: ≥1.0–1.2 g/kg/day protein; 1.2–1.5 if ill (labeled expert recommendation)</td>
+<td>Expert position paper</td>
+<td>[16]</td>
+<td>&gt;65</td>
+<td>Industry-funded group; kidney exceptions</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td>Gut-brain axis via vagus, immune, microbial metabolites</td>
+<td>Animal + preliminary human</td>
+<td>[17]</td>
+<td>—</td>
+<td>Mostly animal causal data</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td>Tryptophan→serotonin→melatonin; tyrosine→dopamine→norepinephrine</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>All</td>
+<td>Diet ≠ brain levels</td>
+<td>H</td>
+<td>Textbook</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>Chronic hyperglycemia → AGEs; linked to complications</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>Diabetes</td>
+<td>—</td>
+<td>H</td>
+<td>Textbook</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>WHO activity amounts; every move counts</td>
+<td>Guideline</td>
+<td>[18]</td>
+<td>All ages</td>
+<td>—</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>Light walking breaks lower post-meal glucose</td>
+<td>Strong clinical (acute)</td>
+<td>[19]</td>
+<td>Adults, mostly overweight</td>
+<td>1-day trials</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>Exercise reduces falls ≈23% in older adults</td>
+<td>Strong clinical</td>
+<td>[20]</td>
+<td>Community-dwelling ≥60</td>
+<td>—</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>31</td>
+<td>Exercise reduces depression symptoms</td>
+<td>Strong clinical</td>
+<td>[21]</td>
+<td>Adults with depression</td>
+<td>Heterogeneity</td>
+<td>M–H</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td>Exercise raises BDNF</td>
+<td>Strong clinical (marker)</td>
+<td>[22]</td>
+<td>Adults</td>
+<td>Peripheral marker</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>33</td>
+<td>Myokines signal to other organs</td>
+<td>Established (class)</td>
+<td>—</td>
+<td>—</td>
+<td>Specific effects uncertain</td>
+<td>M</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>34</td>
+<td>PEM; pacing; no graded exercise for ME/CFS</td>
+<td>Guideline</td>
+<td>[23]</td>
+<td>ME/CFS</td>
+<td>UK guideline</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>35</td>
+<td>Mindfulness: small–moderate benefit for anxiety, depression, pain</td>
+<td>Strong clinical</td>
+<td>[24]</td>
+<td>Adults</td>
+<td>Not better than active treatments</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>36</td>
+<td>≥120 min/week nature linked with well-being</td>
+<td>Preliminary (observational)</td>
+<td>[25]</td>
+<td>Adults, England</td>
+<td>Cross-sectional</td>
+<td>L–M</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>37</td>
+<td>Social connection, gratitude and meaning linked with well-being</td>
+<td>Preliminary</td>
+<td>—</td>
+<td>—</td>
+<td>Observational</td>
+<td>L–M</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>38</td>
+<td>Sleep durations by age</td>
+<td>Guideline</td>
+<td>[26,27,28]</td>
+<td>By age</td>
+<td>Consensus</td>
+<td>H</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>39</td>
+<td>Short sleep associated with obesity, diabetes, hypertension, CVD, depression</td>
+<td>Strong (association)</td>
+<td>[27]</td>
+<td>Adults</td>
+<td>Observational base</td>
+<td>M</td>
+<td>Verified</td>
+</tr>
+<tr class="even">
+<td>40</td>
+<td>Sleep increases brain waste clearance</td>
+<td>Animal</td>
+<td>[29]</td>
+<td>Mice</td>
+<td>Human relevance open</td>
+<td>L</td>
+<td>Verified</td>
+</tr>
+<tr class="odd">
+<td>41</td>
+<td>Caffeine blocks adenosine; alcohol fragments later sleep</td>
+<td>Established</td>
+<td>Textbook</td>
+<td>Adults</td>
+<td>—</td>
+<td>H</td>
+<td>Add source (alcohol)</td>
+</tr>
+<tr class="even">
+<td>42</td>
+<td>CBT-I is first-line for chronic insomnia</td>
+<td>Guideline</td>
+<td>—</td>
+<td>Adults</td>
+<td>—</td>
+<td>H</td>
+<td>Add source</td>
+</tr>
+<tr class="odd">
+<td>43</td>
+<td>Sleep medicines raise fall risk in older adults</td>
+<td>Strong clinical</td>
+<td>—</td>
+<td>≥65</td>
+<td>—</td>
+<td>M–H</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>44</td>
+<td>Protein timing can affect levodopa in Parkinson’s</td>
+<td>Strong clinical</td>
+<td>—</td>
+<td>Parkinson’s</td>
+<td>Individual</td>
+<td>M</td>
+<td>Add source</td>
+</tr>
+<tr class="odd">
+<td>45</td>
+<td>Heat can temporarily worsen MS symptoms</td>
+<td>Established</td>
+<td>—</td>
+<td>MS</td>
+<td>—</td>
+<td>H</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>46</td>
+<td>Thirst declines with age</td>
+<td>Established</td>
+<td>—</td>
+<td>Older adults</td>
+<td>—</td>
+<td>H</td>
+<td>Add source</td>
+</tr>
+<tr class="odd">
+<td>47</td>
+<td>Habits form with repetition over weeks to months</td>
+<td>Preliminary</td>
+<td>—</td>
+<td>Adults</td>
+<td>Wide variation</td>
+<td>L–M</td>
+<td>Add source</td>
+</tr>
+<tr class="even">
+<td>48</td>
+<td>Sauna and cold cautions (book Chapters 17–18)</td>
+<td>Safety guidance</td>
+<td>Author’s book</td>
+<td>Adults</td>
+<td>Needs physician review</td>
+<td>M</td>
+<td>Review</td>
+</tr>
+<tr class="odd">
+<td>49</td>
+<td>Cold shock causes gasping and rapid breathing</td>
+<td>Established</td>
+<td>—</td>
+<td>All</td>
+<td>—</td>
+<td>H</td>
+<td>Add source</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pb"></div>
+<h2 id="references">References</h2>
+<div class="ref">
+<ol type="1">
+<li>Brown TM, Brainard GC, Cajochen C, et al. Recommendations for daytime, evening, and nighttime indoor light exposure to best support physiology, sleep, and wakefulness in healthy adults. <em>PLoS Biol.</em> 2022;20(3):e3001571. doi:10.1371/journal.pbio.3001571</li>
+<li>Gooley JJ, Chamberlain K, Smith KA, et al. Exposure to room light before bedtime suppresses melatonin onset and shortens melatonin duration in humans. <em>J Clin Endocrinol Metab.</em> 2011;96(3):E463–E472. doi:10.1210/jc.2010-2098</li>
+<li>de Freitas LF, Hamblin MR. Proposed mechanisms of photobiomodulation or low-level light therapy. <em>IEEE J Sel Top Quantum Electron.</em> 2016;22(3):7000417. doi:10.1109/JSTQE.2016.2561201</li>
+<li>Hamblin MR. Mechanisms and mitochondrial redox signaling in photobiomodulation. <em>Photochem Photobiol.</em> 2018;94(2):199–212. doi:10.1111/php.12864</li>
+<li>Quirk BJ, Whelan HT. What lies at the heart of photobiomodulation: light, cytochrome c oxidase, and nitric oxide. Review of the evidence. <em>Photobiomodul Photomed Laser Surg.</em> 2020;38(9):527–530. doi:10.1089/photob.2020.4905</li>
+<li>American Academy of Dermatology. Position statement on vitamin D (amended 2009) and “Vitamin D and UV exposure” fact page. aad.org</li>
+<li>Zaccaro A, Piarulli A, Laurino M, et al. How breath-control can change your life: a systematic review on psycho-physiological correlates of slow breathing. <em>Front Hum Neurosci.</em> 2018;12:353. doi:10.3389/fnhum.2018.00353</li>
+<li>Fincham GW, Strauss C, Montero-Marin J, Cavanagh K. Effect of breathwork on stress and mental health: a meta-analysis of randomised-controlled trials. <em>Sci Rep.</em> 2023;13:432. doi:10.1038/s41598-022-27247-y</li>
+<li>Balban MY, Neri E, Kogon MM, et al. Brief structured respiration practices enhance mood and reduce physiological arousal. <em>Cell Rep Med.</em> 2023;4(1):100895. doi:10.1016/j.xcrm.2022.100895</li>
+<li>Fincham GW, Strauss C, Cavanagh K. Effect of coherent breathing on mental health and wellbeing: a randomised placebo-controlled trial. <em>Sci Rep.</em> 2023;13:22141. doi:10.1038/s41598-023-49279-8</li>
+<li>Weitzberg E, Lundberg JO. Humming greatly increases nasal nitric oxide. <em>Am J Respir Crit Care Med.</em> 2002;166(2):144–145. doi:10.1164/rccm.200202-138BC</li>
+<li>Santino TA, Chaves GSS, Freitas DA, Fregonezi GAF, Mendonça KMPP. Breathing exercises for adults with asthma. <em>Cochrane Database Syst Rev.</em> 2020;3:CD001277. doi:10.1002/14651858.CD001277.pub4</li>
+<li>StatPearls [Internet]. Shallow water blackout. Treasure Island (FL): StatPearls Publishing. NCBI Bookshelf NBK554620. See also: American Red Cross Scientific Advisory Council. Voluntary hyperventilation preceding underwater swim: scientific review. 2021.</li>
+<li>World Health Organization. <em>Guideline: Sugars Intake for Adults and Children.</em> Geneva: WHO; 2015. ISBN 978 92 4 154902 8</li>
+<li>Vos MB, Kaar JL, Welsh JA, et al. Added sugars and cardiovascular disease risk in children: a scientific statement from the American Heart Association. <em>Circulation.</em> 2017;135(19). doi:10.1161/CIR.0000000000000439. PMCID: PMC5365373</li>
+<li>Bauer J, Biolo G, Cederholm T, et al. Evidence-based recommendations for optimal dietary protein intake in older people: a position paper from the PROT-AGE Study Group. <em>J Am Med Dir Assoc.</em> 2013;14(8):542–559. doi:10.1016/j.jamda.2013.05.021</li>
+<li>Cryan JF, O’Riordan KJ, Cowan CSM, et al. The microbiota-gut-brain axis. <em>Physiol Rev.</em> 2019;99(4):1877–2013. doi:10.1152/physrev.00018.2018</li>
+<li>Bull FC, Al-Ansari SS, Biddle S, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. <em>Br J Sports Med.</em> 2020;54(24):1451–1462. doi:10.1136/bjsports-2020-102955</li>
+<li>Buffey AJ, Herring MP, Langley CK, Donnelly AE, Carson BP. The acute effects of interrupting prolonged sitting time in adults with standing and light-intensity walking on biomarkers of cardiometabolic health in adults: a systematic review and meta-analysis. <em>Sports Med.</em> 2022;52(8):1765–1787. doi:10.1007/s40279-022-01649-4</li>
+<li>Sherrington C, Fairhall NJ, Wallbank GK, et al. Exercise for preventing falls in older people living in the community. <em>Cochrane Database Syst Rev.</em> 2019;1:CD012424. doi:10.1002/14651858.CD012424.pub2</li>
+<li>Noetel M, Sanders T, Gallardo-Gómez D, et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. <em>BMJ.</em> 2024;384:e075847. doi:10.1136/bmj-2023-075847</li>
+<li>Szuhany KL, Bugatti M, Otto MW. A meta-analytic review of the effects of exercise on brain-derived neurotrophic factor. <em>J Psychiatr Res.</em> 2015;60:56–64. doi:10.1016/j.jpsychires.2014.10.003</li>
+<li>National Institute for Health and Care Excellence. Myalgic encephalomyelitis (or encephalopathy)/chronic fatigue syndrome: diagnosis and management. NICE guideline NG206. 2021.</li>
+<li>Goyal M, Singh S, Sibinga EMS, et al. Meditation programs for psychological stress and well-being: a systematic review and meta-analysis. <em>JAMA Intern Med.</em> 2014;174(3):357–368. doi:10.1001/jamainternmed.2013.13018</li>
+<li>White MP, Alcock I, Grellier J, et al. Spending at least 120 minutes a week in nature is associated with good health and wellbeing. <em>Sci Rep.</em> 2019;9:7730. doi:10.1038/s41598-019-44097-3</li>
+<li>Paruthi S, Brooks LJ, D’Ambrosio C, et al. Recommended amount of sleep for pediatric populations: a consensus statement of the American Academy of Sleep Medicine. <em>J Clin Sleep Med.</em> 2016;12(6):785–786. doi:10.5664/jcsm.5866</li>
+<li>Watson NF, Badr MS, Belenky G, et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. <em>Sleep.</em> 2015;38(6):843–844. doi:10.5665/sleep.4716</li>
+<li>Hirshkowitz M, Whiton K, Albert SM, et al. National Sleep Foundation’s sleep time duration recommendations: methodology and results summary. <em>Sleep Health.</em> 2015;1(1):40–43. doi:10.1016/j.sleh.2014.12.010</li>
+<li>Xie L, Kang H, Xu Q, et al. Sleep drives metabolite clearance from the adult brain. <em>Science.</em> 2013;342(6156):373–377. doi:10.1126/science.1241224</li>
+</ol>
+</div>
+<h2 id="unresolved-scientific-and-medical-concerns">Unresolved scientific and medical concerns</h2>
+<ol type="1">
+<li><strong>“Add source” items (register rows 5, 21, 33, 37, 41 to 47, 49)</strong> need verified references before public release.</li>
+<li><strong>Contested items handled cautiously:</strong> the “Calm” label on the parasympathetic side of the nervous system diagram avoids polyvagal-theory claims, and “chronic Lyme disease” is described as long-lasting symptoms after Lyme disease because the term is debated.</li>
+<li><strong>Alignment with the book.</strong> The book discusses carbon dioxide tolerance training, chronic overbreathing and the cholinergic anti-inflammatory reflex. The Starter Pack takes a more conservative line on these and labels them where they appear. The author may want to review the two for consistency.</li>
+<li><strong>The 30-second to 10-minute movement table</strong> is a reasoned interpretation, not a tested dose-response. It should be reviewed by an exercise physiologist or physical therapist.</li>
+<li><strong>Pediatric review.</strong> No pediatric specialist has reviewed Little Hikers yet.</li>
+<li><strong>Gentle Hikers condition table</strong> is a prompt for conversation with clinicians, not condition-specific guidance, and needs physician review.</li>
+<li><strong>Accessibility testing</strong> with real screen-reader users and large-print readers has not been done.</li>
+</ol>
+<h2 id="source-access-log">Source access log</h2>
+<ul>
+<li><strong>Read:</strong> the author’s Oct 25, 2026 book manuscript (editable copy), the Nervous System Hike social brief (brand palette, voice, safety rules), and the app website’s page metadata (title, tagline, description, theme color).</li>
+<li><strong>Could not read:</strong> the Amazon product page (blocked automated access; the link resolves to amazon.com/dp/B0HPHT1LFN); the app’s interactive content beyond its metadata; the YouTube Music playlist’s track list (only its title, “The Nervous System Hike,” and owner were visible). No track names are cited anywhere in the Starter Pack.</li>
+</ul>
+</main></body></html>

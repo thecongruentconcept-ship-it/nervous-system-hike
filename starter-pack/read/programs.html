@@ -1,0 +1,703 @@
+<!doctype html><html lang="en" class=""><head><meta charset="utf-8"><link rel="icon" href="/icon-192.png" type="image/png"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Nervous System Hike · Starter Programs and Trackers</title><style>/* The Nervous System Hike — Starter Pack shared styles
+   Palette from the approved social brief (Nov 17, 2026): navy 2,30,58 · tan 233,214,180 · cream 249,239,214 · gold 235,182,70 · baby blue 150,214,240. Typeface: Inter. */
+:root{
+  --navy:#021E3A; --navy2:#0B3358; --tan:#E9D6B4; --cream:#F9EFD6; --paper:#FFFDF8;
+  --gold:#EBB646; --gold-dk:#8A5F00; --blue:#96D6F0; --blue-lt:#E4F4FB; --sage:#2F5D50; --sage-lt:#E5EFEA;
+  --ink:#1B2430; --muted:#4A5666; --rule:#D9CBB0;
+  --base:11pt; --lh:1.55;
+}
+@page{ size:Letter; margin:0.7in 0.75in 0.8in 0.75in; }
+*{box-sizing:border-box}
+html{font-size:var(--base)}
+body{font-family:Inter,"Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);line-height:var(--lh);margin:0;background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:7.1in;margin:0 auto;padding:0}
+@media screen{ main{padding:24px 20px 80px;max-width:760px} body{background:#fff} }
+h1,h2,h3,h4{color:var(--navy);line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+h1{font-size:2.1rem;margin:0 0 .4rem}
+h2{font-size:1.55rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--gold)}
+h3{font-size:1.18rem;margin:1.2rem 0 .35rem}
+h4{font-size:1rem;margin:1rem 0 .25rem;color:var(--navy2)}
+p{margin:.45rem 0 .7rem}
+a{color:var(--navy2)}
+strong{color:var(--navy)}
+ul,ol{padding-left:1.3rem;margin:.3rem 0 .8rem} li{margin:.18rem 0}
+blockquote{margin:1rem 0;padding:.7rem 1rem;border-left:4px solid var(--gold);background:var(--cream);color:var(--navy);font-size:1.02rem}
+blockquote p{margin:.2rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:1.2rem 0}
+.pb{break-before:page;page-break-before:always}
+.keep{break-inside:avoid}
+figure{margin:1rem 0 1.2rem;break-inside:avoid;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem;text-align:left}
+.concept{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-dk);border:1px solid var(--gold);border-radius:3px;padding:0 .35rem;margin-right:.35rem}
+
+/* Cover */
+.cover{height:11in;width:8.5in;background:var(--navy);color:var(--cream);position:relative;overflow:hidden;break-after:page;padding:1.1in .9in}
+@media screen{.cover{width:100%;height:auto;min-height:560px;border-radius:14px;padding:48px 32px 260px;margin-bottom:28px}}
+.cover .kicker{color:var(--blue);font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:.85rem}
+.cover .title{color:var(--tan);font-size:3.1rem;font-weight:800;line-height:1.05;margin:.8rem 0 .5rem;letter-spacing:-.02em}
+.cover .rule{width:90px;height:3px;background:var(--gold);margin:1rem 0 1.1rem}
+.cover .edition{color:var(--cream);font-size:1.7rem;font-weight:600;margin:0}
+.cover .for{color:var(--cream);opacity:.9;font-size:1.02rem;max-width:5.2in;margin-top:.5rem}
+.cover .tag{color:var(--blue);font-size:1.05rem;margin-top:1.4rem}
+.cover .free{display:inline-block;margin-top:1.4rem;border:1px solid var(--gold);color:var(--gold);padding:.25rem .7rem;border-radius:999px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.cover .art{position:absolute;left:0;right:0;bottom:0}
+.cover .art svg{width:100%;height:auto;display:block}
+.cover .byline{position:absolute;left:.9in;bottom:.55in;color:var(--tan);font-size:.85rem;z-index:2}
+@media screen{.cover .byline{left:32px;bottom:20px}}
+
+/* Callout boxes */
+.box{border-radius:10px;padding:.75rem 1rem .6rem;margin:1rem 0;break-inside:avoid}
+.box > :first-child{margin-top:0}
+.box-title{font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 .35rem}
+.tryit{background:var(--blue-lt);border:1px solid #BFE3F3}
+.tryit .box-title{color:var(--navy2)}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin:.4rem 0 .3rem}
+.step{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem}
+.step b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+.step p{margin:.1rem 0}
+.safety{background:#FFF6E3;border:1px solid var(--gold);border-left:6px solid var(--gold)}
+.safety .box-title{color:var(--gold-dk)}
+.science{background:var(--sage-lt);border:1px solid #C7DDD3}
+.science .box-title{color:var(--sage)}
+.mike{background:var(--cream);border:1px solid var(--tan)}
+.mike .box-title{color:var(--navy)}
+.fact{background:#fff;border:2px dashed var(--blue)}
+.fact .box-title{color:var(--navy2)}
+.pro{background:#F3F1FA;border:1px solid #D4CFEA}
+.pro .box-title{color:#3D3470}
+
+/* Evidence tags */
+.ev{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:.02rem .5rem;margin:0 .2rem;vertical-align:1px;white-space:nowrap;border:1px solid}
+.ev1{background:#E2F0E8;color:#1E5038;border-color:#A9CDB8}
+.ev2{background:#E6F2FA;color:#123F63;border-color:#AFD3EA}
+.ev3{background:#FFF4D6;color:#6B4A00;border-color:#E9CB7C}
+.ev4{background:#F3EAF6;color:#5A2F6B;border-color:#D7BFE0}
+.ev5{background:#F2F2F2;color:#3A3A3A;border-color:#C9C9C9}
+.legend{font-size:.85rem}
+.legend .ev{margin:.15rem .2rem .15rem 0}
+
+/* Writing space and trackers */
+.lines{margin:.4rem 0 1rem}
+.lines div{border-bottom:1px solid #C9BFA9;height:1.9em}
+table{width:100%;border-collapse:collapse;margin:.6rem 0 1rem;font-size:.9rem;break-inside:auto}
+th,td{border:1px solid #CFC3AA;padding:.35rem .45rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:var(--cream);font-weight:600}
+tbody tr:nth-child(even) td{background:#FBF6EA}
+.tracker td{height:2.1em}
+.tracker td:first-child{font-weight:600;color:var(--navy);width:28%}
+.small{font-size:.85rem;color:var(--muted)}
+.center{text-align:center}
+.cols2{columns:2;column-gap:1.4rem}
+.cols2 > *{break-inside:avoid}
+.toc ol{columns:2;column-gap:1.5rem}
+.closing{background:var(--navy);color:var(--cream);border-radius:14px;padding:1.6rem 1.6rem 1.2rem;margin-top:1rem;break-inside:avoid}
+.closing h2{color:var(--tan);border-bottom-color:var(--gold);margin-top:0}
+.closing p{color:var(--cream);margin:.35rem 0}
+.closing strong{color:var(--tan)}
+.closing .sign{color:var(--blue);margin-top:.9rem;font-weight:600}
+.qr{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;margin:.8rem 0}
+.qr div{flex:1 1 30%;text-align:center;font-size:.8rem;color:var(--muted)}
+.qr img{width:1.15in;height:1.15in;display:block;margin:0 auto .25rem}
+.ref{font-size:.82rem;line-height:1.4}
+.ref li{margin:.25rem 0}
+.register{font-size:.74rem}
+.register td,.register th{padding:.25rem .3rem}
+
+/* Kids edition */
+html.kids{--base:12.5pt}
+body.kids h2{border-bottom:3px dotted var(--blue)}
+body.kids .box{border-radius:16px}
+/* Large print */
+html.lp{--base:17pt;--lh:1.6}
+body.lp .steps{grid-template-columns:1fr}
+body.lp table{font-size:.85rem}
+body.lp .cover .title{font-size:2.6rem}
+html.gentle{--base:12pt}
+html.gentle.lp{--base:17pt;--lh:1.6}
+@media screen and (max-width:640px){ .steps{grid-template-columns:1fr} .cols2,.toc ol{columns:1} .cover .title{font-size:2.3rem} }
+@media print{ a{text-decoration:none} body{background:#fff} }
+.legend ul{list-style:none;padding:0} .legend li{margin:.3rem 0}
+body.coverpage main{max-width:none;padding:0;margin:0}
+.register table{table-layout:fixed;width:100%}
+.register table{font-size:.7rem} .register td,.register th{overflow-wrap:break-word}
+.register th:nth-child(1){width:4%}.register th:nth-child(2){width:29%}.register th:nth-child(3){width:12%}.register th:nth-child(4){width:9%}
+.register th:nth-child(5){width:11%}.register th:nth-child(6){width:14%}.register th:nth-child(7){width:6%}.register th:nth-child(8){width:15%}
+.lines{break-before:avoid}
+h2,h3,h4{break-after:avoid;page-break-after:avoid}
+
+.tryit ul{list-style:none;padding:0;margin:.35rem 0 .2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.tryit li{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem;margin:0}
+.tryit li > strong:first-child{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+body.lp .tryit ul{grid-template-columns:1fr}
+@media screen and (max-width:640px){.tryit ul{grid-template-columns:1fr}}
+</style></head>
+<body class=""><main><div class="webcover"><section class="cover"><div class="kicker">The Nervous System Hike</div>
+<div class="title">7-Day and 30-Day Starter Programs</div><div class="rule"></div>
+<p class="edition">Small Steps. Real Life. Your Own Pace.</p>
+<p class="for">Printable plans, trackers, reflections and journal pages for every edition. Options, not orders.</p>
+<div class="free">Free to read, print and share</div>
+<p class="for" style="margin-top:1.6rem;color:#E9D6B4">Mike Brenneman · Mike on a Hike · Not medical advice</p>
+<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 300" aria-hidden="true"><rect width="850" height="300" fill="#021E3A"/><circle cx="610" cy="150" r="46" fill="none" stroke="#EBB646" stroke-width="2"/><circle cx="610" cy="150" r="60" fill="none" stroke="#EBB646" stroke-opacity="0.35" stroke-width="1"/><circle cx="610" cy="150" r="74" fill="none" stroke="#EBB646" stroke-opacity="0.30" stroke-width="1"/><circle cx="610" cy="150" r="88" fill="none" stroke="#EBB646" stroke-opacity="0.25" stroke-width="1"/><circle cx="610" cy="150" r="102" fill="none" stroke="#EBB646" stroke-opacity="0.20" stroke-width="1"/><circle cx="610" cy="150" r="116" fill="none" stroke="#EBB646" stroke-opacity="0.15" stroke-width="1"/><circle cx="610" cy="150" r="130" fill="none" stroke="#EBB646" stroke-opacity="0.10" stroke-width="1"/><path d="M0,300 L0,215 L120,140 L190,185 L300,90 L395,170 L470,128 L560,200 L650,150 L760,210 L850,165 L850,300 Z" fill="#0B3358"/><path d="M0,300 L0,250 L90,205 L170,232 L260,175 L360,225 L450,190 L540,240 L640,210 L740,245 L850,220 L850,300 Z" fill="#082847"/><path d="M0,262 C140,244 260,276 420,256 S700,272 850,252" fill="none" stroke="#96D6F0" stroke-opacity="0.50" stroke-width="1"/><path d="M0,268 C140,250 260,282 420,262 S700,278 850,258" fill="none" stroke="#96D6F0" stroke-opacity="0.45" stroke-width="1"/><path d="M0,274 C140,256 260,288 420,268 S700,284 850,264" fill="none" stroke="#96D6F0" stroke-opacity="0.40" stroke-width="1"/><path d="M0,280 C140,262 260,294 420,274 S700,290 850,270" fill="none" stroke="#96D6F0" stroke-opacity="0.35" stroke-width="1"/><path d="M0,286 C140,268 260,300 420,280 S700,296 850,276" fill="none" stroke="#96D6F0" stroke-opacity="0.30" stroke-width="1"/><path d="M0,292 C140,274 260,306 420,286 S700,302 850,282" fill="none" stroke="#96D6F0" stroke-opacity="0.25" stroke-width="1"/><path d="M0,298 C140,280 260,312 420,292 S700,308 850,288" fill="none" stroke="#96D6F0" stroke-opacity="0.20" stroke-width="1"/><path d="M300,90 L395,170 M190,185 L300,90" stroke="#E9D6B4" stroke-opacity=".35" stroke-width="1.5" fill="none"/><path d="M40,282 C160,270 220,250 300,240 S470,222 560,205" stroke="#EBB646" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/></svg></div></section></div><h2 id="how-to-use-these-programs">How to use these programs</h2>
+<p>There is one 7-day introduction for each audience, and one 30-day continuation that anyone can adapt.</p>
+<ul>
+<li>Every day offers a chance for <strong>daylight, gentle breathing, nourishing food, water, comfortable movement, mindfulness, restful sleep and reflection</strong>. Pick one, a few, or none.</li>
+<li><strong>Minimum, comfortable and extended</strong> steps are options, not levels to climb.</li>
+<li><strong>No streaks. No penalties. No scores.</strong> If you miss a day, the next day is simply the next day.</li>
+<li><strong>Notice how you feel</strong> instead of chasing numbers.</li>
+<li>On a hard day, rest is the step.</li>
+</ul>
+<div class="box safety"><p class="box-title">Safety reminder</p>
+<p>These programs are educational, not treatment. Check with your clinician before starting if you have a health condition, and stop any activity that causes pain, dizziness or breathlessness. No breath holds or fast breathing in or near water or while driving. In an emergency call 911 (or your local emergency number). In the U.S., call or text 988 for mental health crisis support.</p>
+</div>
+<div class="pb"></div>
+<h2 id="days-little-hikers">7 days · Little Hikers</h2>
+<table>
+
+<thead>
+<tr class="header">
+<th>Day</th>
+<th>Explorer mission</th>
+<th>Quick</th>
+<th>Medium</th>
+<th>Big</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Power plant city</td>
+<td>Draw one power plant</td>
+<td>Draw a street</td>
+<td>Draw your whole city</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Light detective</td>
+<td>Look out a window after waking</td>
+<td>Find the brightest and dimmest spots at home</td>
+<td>Play outside in the morning</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Breath superpower</td>
+<td>One belly balloon breath</td>
+<td>10 rides for a stuffed animal</td>
+<td>5 breaths of 4 in, 6 out</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Rainbow hunt</td>
+<td>Count colors on your plate</td>
+<td>Make a 3-color snack</td>
+<td>Help cook a meal</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Move like an animal</td>
+<td>5 frog hops</td>
+<td>Bear crawl and crab walk</td>
+<td>Animal obstacle course</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Calm-down toolbox</td>
+<td>Name 5 things you see</td>
+<td>Make a calm-down jar</td>
+<td>Use your jar when feelings get big</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Night-shift crew</td>
+<td>One light off early</td>
+<td>Check your bedroom</td>
+<td>Make a bedtime routine</td>
+</tr>
+</tbody>
+</table>
+<h2 id="days-everyday-hikers">7 days · Everyday Hikers</h2>
+<table>
+
+<thead>
+<tr class="header">
+<th>Day</th>
+<th>Focus</th>
+<th>Minimum</th>
+<th>Comfortable</th>
+<th>Extended</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Energy audit</td>
+<td>Rate energy 1 to 5</td>
+<td>Rate it morning, noon and night</td>
+<td>Fill in the energy audit worksheet</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Light</td>
+<td>Blinds open with the coffee</td>
+<td>10 minutes outside before noon</td>
+<td>Dim the house 2 to 3 hours before bed</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Breath</td>
+<td>One physiological sigh</td>
+<td>3 minutes of 4 in, 6 out</td>
+<td>10 minutes with music</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Food</td>
+<td>Water before coffee</td>
+<td>Protein and color at breakfast</td>
+<td>Batch-cook one pot for the week</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Movement</td>
+<td>Stand and walk 60 seconds an hour</td>
+<td>10-minute walk after dinner</td>
+<td>Strength set: sit-to-stands, wall push-ups, rows</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Mindfulness</td>
+<td>Feet on the floor, 30 seconds</td>
+<td>Two minutes of listening on a break</td>
+<td>Phone-free walk</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Sleep and plan</td>
+<td>Pick tomorrow’s wake time</td>
+<td>Phone out of reach 30 minutes before bed</td>
+<td>Write your if-then plans for next week</td>
+</tr>
+</tbody>
+</table>
+<h2 id="days-gentle-hikers">7 days · Gentle Hikers</h2>
+<table>
+
+<thead>
+<tr class="header">
+<th>Day</th>
+<th>Focus</th>
+<th>Minimum</th>
+<th>Comfortable</th>
+<th>Extended</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Energy</td>
+<td>“How much energy do I have, 1 to 5?”</td>
+<td>Check three times today</td>
+<td>Plan tomorrow around your best hour</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Light</td>
+<td>Curtains open on waking</td>
+<td>10 to 20 minutes by a bright window</td>
+<td>Night-light on the bathroom path</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Breath</td>
+<td>One slow, longer out-breath</td>
+<td>Five gentle breaths</td>
+<td>Five minutes with music</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Food and water</td>
+<td>A few sips of water (in a safe texture)</td>
+<td>One protein food at a meal</td>
+<td>Plan small meals and snacks for tomorrow</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Movement</td>
+<td>Ten ankle pumps</td>
+<td>Three seated movements</td>
+<td>The full seated routine</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Quiet moment</td>
+<td>Hand on chest, three breaths</td>
+<td>Two minutes at a window</td>
+<td>One full song or track</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Rest and reflect</td>
+<td>Rest without guilt</td>
+<td>A regular wake time</td>
+<td>Share the week with someone</td>
+</tr>
+</tbody>
+</table>
+<div class="pb"></div>
+<h2 id="days-the-continuation">30 days · the continuation</h2>
+<p>Week 1 is your 7-day introduction. Weeks 2 to 4 each lean into two foundations. The last two days are for looking back.</p>
+<p><strong>Adapt it:</strong> kids can use the Little Hikers versions of each step; Gentle Hikers can do every step seated, shorten it, or swap it for rest.</p>
+<table>
+
+<thead>
+<tr class="header">
+<th>Day</th>
+<th>Focus</th>
+<th>Minimum</th>
+<th>Comfortable</th>
+<th>Extended</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1–7</td>
+<td>Your 7-day introduction</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Light</td>
+<td>Daylight within an hour of waking</td>
+<td>10 minutes outside</td>
+<td>20 minutes outside</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Sleep</td>
+<td>Same wake time</td>
+<td>Same wake time and bedtime</td>
+<td>20-minute wind-down</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Light</td>
+<td>One lamp instead of overheads tonight</td>
+<td>Warm, dim evening</td>
+<td>Screens dimmed and down 30 minutes earlier</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Sleep</td>
+<td>Bedroom check: dark, cool, quiet</td>
+<td>Fix one thing</td>
+<td>Fix three things</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Light and movement</td>
+<td>Step outside for one minute</td>
+<td>A morning walk</td>
+<td>A walk in a park</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Sleep</td>
+<td>Caffeine only before early afternoon today</td>
+<td>The same all week</td>
+<td>Notice how sleep changes</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Rest and reflect</td>
+<td>Rest</td>
+<td>Weekly reflection page</td>
+<td>Share it with someone</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Breath</td>
+<td>One long exhale</td>
+<td>4 in, 6 out for 3 minutes</td>
+<td>10 minutes</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Mindfulness</td>
+<td>Five things you see</td>
+<td>Feet on the floor, 2 minutes</td>
+<td>Listening practice, 5 minutes</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>Breath</td>
+<td>Nose breathing on a walk</td>
+<td>Humming breath, 1 minute</td>
+<td>Cyclic sighs, 5 minutes</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>Mindfulness</td>
+<td>Name one feeling</td>
+<td>Notice where you feel it in your body</td>
+<td>Write about it for 5 minutes</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>Breath</td>
+<td>Slow exhale before a hard task</td>
+<td>Breath break midday</td>
+<td>Breath plus music at bedtime</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Connection</td>
+<td>Message someone</td>
+<td>Call someone</td>
+<td>Share a meal</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>Rest and reflect</td>
+<td>Rest</td>
+<td>Weekly reflection page</td>
+<td>Plan next week</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>Food</td>
+<td>Water with each meal</td>
+<td>Add one color</td>
+<td>Flexible plate at two meals</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Movement</td>
+<td>Ankle pumps or a stretch</td>
+<td>5-minute walk after a meal</td>
+<td>10 to 20 minute walk</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>Food</td>
+<td>Protein at breakfast</td>
+<td>Protein at every meal</td>
+<td>Cook a pot of beans or soup</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td>Movement</td>
+<td>Sit-to-stand × 3</td>
+<td>Two short strength sets</td>
+<td>Strength routine, 20 minutes</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td>Food</td>
+<td>Try one new vegetable or fruit</td>
+<td>Swap one sugary drink for water</td>
+<td>Plan the week’s meals</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>Movement</td>
+<td>Dance to one song</td>
+<td>Movement snacks every hour</td>
+<td>Gardening, a longer walk, or a class</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>Rest and reflect</td>
+<td>Rest</td>
+<td>Weekly reflection page</td>
+<td>Look at your daily check-ins</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>Look back</td>
+<td>What helped most?</td>
+<td>Pick two steps to keep</td>
+<td>Write your own 7-day plan</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>Celebrate</td>
+<td>Tell someone one thing you learned</td>
+<td>Celebrate with a shared activity</td>
+<td>Share this pack with someone you love</td>
+</tr>
+</tbody>
+</table>
+<div class="pb"></div>
+<h2 id="daily-tracker">Daily tracker</h2>
+<div class="trackerwrap"><table class="tracker">
+<thead>
+<tr class="header">
+<th></th>
+<th>Mon</th>
+<th>Tue</th>
+<th>Wed</th>
+<th>Thu</th>
+<th>Fri</th>
+<th>Sat</th>
+<th>Sun</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Daylight</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Gentle breathing</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Nourishing food</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Water</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Movement or rest</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Mindfulness</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Sleep last night</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>How I felt (word or face)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Mark what you did with a check, a word or a color. Empty boxes are allowed and mean nothing about you.</p>
+<h2 id="weekly-reflection">Weekly reflection</h2>
+<p>What helped this week?</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<p>What was hard? Was it in my control?</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<p>What did I notice about my energy, mood or sleep?</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<p>One step I want to keep, and one I want to try next:</p>
+<div class="lines"><div></div><div></div></div>
+<div class="pb"></div>
+<h2 id="caregiver-companion-page">Caregiver companion page</h2>
+<p>For the person giving care. Fill it in together, or on your own.</p>
+<div class="trackerwrap"><table class="tracker">
+<thead>
+<tr class="header">
+<th></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Their best time of day this week</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Steps they enjoyed</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Steps that were too much</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Signs of tiredness or a crash to watch for</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Questions for their care team</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>What I did for myself this week</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Who can give me a break</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Remember: you are not responsible for fixing it. Showing up is the step.</p>
+<h2 id="personal-journal">Personal journal</h2>
+<p>Date: ______________</p>
+<p>Right now my body feels:</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<p>Something I noticed today:</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<p>One small thing I did for myself:</p>
+<div class="lines"><div></div><div></div></div>
+<p>Something I am grateful for:</p>
+<div class="lines"><div></div><div></div></div>
+<section class="closing"><h2>Your hike is yours.</h2>
+<p>It doesn’t matter how fast you move, how far you travel or how your journey compares to someone else’s.</p>
+<p>Some days, your hike may be a walk through the mountains. Other days, it may be getting out of bed, opening a window, taking a peaceful breath or nourishing your body.</p>
+<p>Some days, your most meaningful step may be allowing yourself to rest.</p>
+<p><strong>All of those moments matter.</strong></p>
+<p>Start where you are.<br>Use what you have.<br>Honor what your body is telling you.</p>
+<p><strong>One breath. One choice. One step at a time.</strong></p>
+<p class="sign">Welcome to The Nervous System Hike.</p></section>
+</main></body></html>

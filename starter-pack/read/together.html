@@ -1,0 +1,344 @@
+<!doctype html><html lang="en" class=""><head><meta charset="utf-8"><link rel="icon" href="/icon-192.png" type="image/png"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Nervous System Hike · Hike Together</title><style>/* The Nervous System Hike — Starter Pack shared styles
+   Palette from the approved social brief (Nov 17, 2026): navy 2,30,58 · tan 233,214,180 · cream 249,239,214 · gold 235,182,70 · baby blue 150,214,240. Typeface: Inter. */
+:root{
+  --navy:#021E3A; --navy2:#0B3358; --tan:#E9D6B4; --cream:#F9EFD6; --paper:#FFFDF8;
+  --gold:#EBB646; --gold-dk:#8A5F00; --blue:#96D6F0; --blue-lt:#E4F4FB; --sage:#2F5D50; --sage-lt:#E5EFEA;
+  --ink:#1B2430; --muted:#4A5666; --rule:#D9CBB0;
+  --base:11pt; --lh:1.55;
+}
+@page{ size:Letter; margin:0.7in 0.75in 0.8in 0.75in; }
+*{box-sizing:border-box}
+html{font-size:var(--base)}
+body{font-family:Inter,"Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);line-height:var(--lh);margin:0;background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:7.1in;margin:0 auto;padding:0}
+@media screen{ main{padding:24px 20px 80px;max-width:760px} body{background:#fff} }
+h1,h2,h3,h4{color:var(--navy);line-height:1.2;font-weight:700;letter-spacing:-0.01em}
+h1{font-size:2.1rem;margin:0 0 .4rem}
+h2{font-size:1.55rem;margin:1.6rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--gold)}
+h3{font-size:1.18rem;margin:1.2rem 0 .35rem}
+h4{font-size:1rem;margin:1rem 0 .25rem;color:var(--navy2)}
+p{margin:.45rem 0 .7rem}
+a{color:var(--navy2)}
+strong{color:var(--navy)}
+ul,ol{padding-left:1.3rem;margin:.3rem 0 .8rem} li{margin:.18rem 0}
+blockquote{margin:1rem 0;padding:.7rem 1rem;border-left:4px solid var(--gold);background:var(--cream);color:var(--navy);font-size:1.02rem}
+blockquote p{margin:.2rem 0}
+hr{border:0;border-top:1px solid var(--rule);margin:1.2rem 0}
+.pb{break-before:page;page-break-before:always}
+.keep{break-inside:avoid}
+figure{margin:1rem 0 1.2rem;break-inside:avoid;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.82rem;color:var(--muted);margin-top:.35rem;text-align:left}
+.concept{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-dk);border:1px solid var(--gold);border-radius:3px;padding:0 .35rem;margin-right:.35rem}
+
+/* Cover */
+.cover{height:11in;width:8.5in;background:var(--navy);color:var(--cream);position:relative;overflow:hidden;break-after:page;padding:1.1in .9in}
+@media screen{.cover{width:100%;height:auto;min-height:560px;border-radius:14px;padding:48px 32px 260px;margin-bottom:28px}}
+.cover .kicker{color:var(--blue);font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:.85rem}
+.cover .title{color:var(--tan);font-size:3.1rem;font-weight:800;line-height:1.05;margin:.8rem 0 .5rem;letter-spacing:-.02em}
+.cover .rule{width:90px;height:3px;background:var(--gold);margin:1rem 0 1.1rem}
+.cover .edition{color:var(--cream);font-size:1.7rem;font-weight:600;margin:0}
+.cover .for{color:var(--cream);opacity:.9;font-size:1.02rem;max-width:5.2in;margin-top:.5rem}
+.cover .tag{color:var(--blue);font-size:1.05rem;margin-top:1.4rem}
+.cover .free{display:inline-block;margin-top:1.4rem;border:1px solid var(--gold);color:var(--gold);padding:.25rem .7rem;border-radius:999px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.cover .art{position:absolute;left:0;right:0;bottom:0}
+.cover .art svg{width:100%;height:auto;display:block}
+.cover .byline{position:absolute;left:.9in;bottom:.55in;color:var(--tan);font-size:.85rem;z-index:2}
+@media screen{.cover .byline{left:32px;bottom:20px}}
+
+/* Callout boxes */
+.box{border-radius:10px;padding:.75rem 1rem .6rem;margin:1rem 0;break-inside:avoid}
+.box > :first-child{margin-top:0}
+.box-title{font-weight:700;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 .35rem}
+.tryit{background:var(--blue-lt);border:1px solid #BFE3F3}
+.tryit .box-title{color:var(--navy2)}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin:.4rem 0 .3rem}
+.step{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem}
+.step b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+.step p{margin:.1rem 0}
+.safety{background:#FFF6E3;border:1px solid var(--gold);border-left:6px solid var(--gold)}
+.safety .box-title{color:var(--gold-dk)}
+.science{background:var(--sage-lt);border:1px solid #C7DDD3}
+.science .box-title{color:var(--sage)}
+.mike{background:var(--cream);border:1px solid var(--tan)}
+.mike .box-title{color:var(--navy)}
+.fact{background:#fff;border:2px dashed var(--blue)}
+.fact .box-title{color:var(--navy2)}
+.pro{background:#F3F1FA;border:1px solid #D4CFEA}
+.pro .box-title{color:#3D3470}
+
+/* Evidence tags */
+.ev{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:.02rem .5rem;margin:0 .2rem;vertical-align:1px;white-space:nowrap;border:1px solid}
+.ev1{background:#E2F0E8;color:#1E5038;border-color:#A9CDB8}
+.ev2{background:#E6F2FA;color:#123F63;border-color:#AFD3EA}
+.ev3{background:#FFF4D6;color:#6B4A00;border-color:#E9CB7C}
+.ev4{background:#F3EAF6;color:#5A2F6B;border-color:#D7BFE0}
+.ev5{background:#F2F2F2;color:#3A3A3A;border-color:#C9C9C9}
+.legend{font-size:.85rem}
+.legend .ev{margin:.15rem .2rem .15rem 0}
+
+/* Writing space and trackers */
+.lines{margin:.4rem 0 1rem}
+.lines div{border-bottom:1px solid #C9BFA9;height:1.9em}
+table{width:100%;border-collapse:collapse;margin:.6rem 0 1rem;font-size:.9rem;break-inside:auto}
+th,td{border:1px solid #CFC3AA;padding:.35rem .45rem;text-align:left;vertical-align:top}
+thead th{background:var(--navy);color:var(--cream);font-weight:600}
+tbody tr:nth-child(even) td{background:#FBF6EA}
+.tracker td{height:2.1em}
+.tracker td:first-child{font-weight:600;color:var(--navy);width:28%}
+.small{font-size:.85rem;color:var(--muted)}
+.center{text-align:center}
+.cols2{columns:2;column-gap:1.4rem}
+.cols2 > *{break-inside:avoid}
+.toc ol{columns:2;column-gap:1.5rem}
+.closing{background:var(--navy);color:var(--cream);border-radius:14px;padding:1.6rem 1.6rem 1.2rem;margin-top:1rem;break-inside:avoid}
+.closing h2{color:var(--tan);border-bottom-color:var(--gold);margin-top:0}
+.closing p{color:var(--cream);margin:.35rem 0}
+.closing strong{color:var(--tan)}
+.closing .sign{color:var(--blue);margin-top:.9rem;font-weight:600}
+.qr{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;margin:.8rem 0}
+.qr div{flex:1 1 30%;text-align:center;font-size:.8rem;color:var(--muted)}
+.qr img{width:1.15in;height:1.15in;display:block;margin:0 auto .25rem}
+.ref{font-size:.82rem;line-height:1.4}
+.ref li{margin:.25rem 0}
+.register{font-size:.74rem}
+.register td,.register th{padding:.25rem .3rem}
+
+/* Kids edition */
+html.kids{--base:12.5pt}
+body.kids h2{border-bottom:3px dotted var(--blue)}
+body.kids .box{border-radius:16px}
+/* Large print */
+html.lp{--base:17pt;--lh:1.6}
+body.lp .steps{grid-template-columns:1fr}
+body.lp table{font-size:.85rem}
+body.lp .cover .title{font-size:2.6rem}
+html.gentle{--base:12pt}
+html.gentle.lp{--base:17pt;--lh:1.6}
+@media screen and (max-width:640px){ .steps{grid-template-columns:1fr} .cols2,.toc ol{columns:1} .cover .title{font-size:2.3rem} }
+@media print{ a{text-decoration:none} body{background:#fff} }
+.legend ul{list-style:none;padding:0} .legend li{margin:.3rem 0}
+body.coverpage main{max-width:none;padding:0;margin:0}
+.register table{table-layout:fixed;width:100%}
+.register table{font-size:.7rem} .register td,.register th{overflow-wrap:break-word}
+.register th:nth-child(1){width:4%}.register th:nth-child(2){width:29%}.register th:nth-child(3){width:12%}.register th:nth-child(4){width:9%}
+.register th:nth-child(5){width:11%}.register th:nth-child(6){width:14%}.register th:nth-child(7){width:6%}.register th:nth-child(8){width:15%}
+.lines{break-before:avoid}
+h2,h3,h4{break-after:avoid;page-break-after:avoid}
+
+.tryit ul{list-style:none;padding:0;margin:.35rem 0 .2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.tryit li{background:#fff;border-radius:8px;padding:.5rem .6rem;border:1px solid #D3ECF7;font-size:.93rem;margin:0}
+.tryit li > strong:first-child{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin-bottom:.15rem}
+body.lp .tryit ul{grid-template-columns:1fr}
+@media screen and (max-width:640px){.tryit ul{grid-template-columns:1fr}}
+</style></head>
+<body class=""><main><div class="webcover"><section class="cover"><div class="kicker">The Nervous System Hike</div>
+<div class="title">Hike Together</div><div class="rule"></div>
+<p class="edition">Small Steps. Real Life. Your Own Pace.</p>
+<p class="for">Across generations: activities that kids, parents, grandparents and caregivers can share, whatever each person&#x27;s body can do today.</p>
+<div class="free">Free to read, print and share</div>
+<p class="for" style="margin-top:1.6rem;color:#E9D6B4">Mike Brenneman · Mike on a Hike · Not medical advice</p>
+<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 300" aria-hidden="true"><rect width="850" height="300" fill="#021E3A"/><circle cx="610" cy="150" r="46" fill="none" stroke="#EBB646" stroke-width="2"/><circle cx="610" cy="150" r="60" fill="none" stroke="#EBB646" stroke-opacity="0.35" stroke-width="1"/><circle cx="610" cy="150" r="74" fill="none" stroke="#EBB646" stroke-opacity="0.30" stroke-width="1"/><circle cx="610" cy="150" r="88" fill="none" stroke="#EBB646" stroke-opacity="0.25" stroke-width="1"/><circle cx="610" cy="150" r="102" fill="none" stroke="#EBB646" stroke-opacity="0.20" stroke-width="1"/><circle cx="610" cy="150" r="116" fill="none" stroke="#EBB646" stroke-opacity="0.15" stroke-width="1"/><circle cx="610" cy="150" r="130" fill="none" stroke="#EBB646" stroke-opacity="0.10" stroke-width="1"/><path d="M0,300 L0,215 L120,140 L190,185 L300,90 L395,170 L470,128 L560,200 L650,150 L760,210 L850,165 L850,300 Z" fill="#0B3358"/><path d="M0,300 L0,250 L90,205 L170,232 L260,175 L360,225 L450,190 L540,240 L640,210 L740,245 L850,220 L850,300 Z" fill="#082847"/><path d="M0,262 C140,244 260,276 420,256 S700,272 850,252" fill="none" stroke="#96D6F0" stroke-opacity="0.50" stroke-width="1"/><path d="M0,268 C140,250 260,282 420,262 S700,278 850,258" fill="none" stroke="#96D6F0" stroke-opacity="0.45" stroke-width="1"/><path d="M0,274 C140,256 260,288 420,268 S700,284 850,264" fill="none" stroke="#96D6F0" stroke-opacity="0.40" stroke-width="1"/><path d="M0,280 C140,262 260,294 420,274 S700,290 850,270" fill="none" stroke="#96D6F0" stroke-opacity="0.35" stroke-width="1"/><path d="M0,286 C140,268 260,300 420,280 S700,296 850,276" fill="none" stroke="#96D6F0" stroke-opacity="0.30" stroke-width="1"/><path d="M0,292 C140,274 260,306 420,286 S700,302 850,282" fill="none" stroke="#96D6F0" stroke-opacity="0.25" stroke-width="1"/><path d="M0,298 C140,280 260,312 420,292 S700,308 850,288" fill="none" stroke="#96D6F0" stroke-opacity="0.20" stroke-width="1"/><path d="M300,90 L395,170 M190,185 L300,90" stroke="#E9D6B4" stroke-opacity=".35" stroke-width="1.5" fill="none"/><path d="M40,282 C160,270 220,250 300,240 S470,222 560,205" stroke="#EBB646" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/></svg></div></section></div><h2 id="hike-together-across-generations">Hike Together: across generations</h2>
+<p>This guide is for families, friends, schools and care homes. It is for a seven-year-old and a seventy-seven-year-old on the same hike, even if one of them is running and the other is in a wheelchair.</p>
+<p><strong>The word “hike” means a journey, not a distance.</strong> Everyone takes part in their own way. Nobody wins, nobody loses, and nobody gets left behind.</p>
+<h3 id="three-family-rules">Three family rules</h3>
+<ol type="1">
+<li><strong>Everyone picks their own level.</strong> Minimum, comfortable or extended. All three count the same.</li>
+<li><strong>No comparing bodies.</strong> Not weight, not speed, not how long someone can hold a pose.</li>
+<li><strong>Curiosity first.</strong> Ask questions. Notice. Laugh. Rest when you need to.</li>
+</ol>
+<div class="box safety"><p class="box-title">Before you start</p>
+<p>Grown-ups: check activities against any health needs in your group. No breath-holding games. Never look straight at the sun. Keep walkers, canes and wheelchairs close, and pick level, safe paths. If someone has a condition where effort causes a crash later (post-exertional malaise), their minimum step is always enough.</p>
+</div>
+<div class="pb"></div>
+<h2 id="eight-shared-activities">Eight shared activities</h2>
+<h3 id="watch-the-sunrise-or-sunset">1 · Watch the sunrise or sunset</h3>
+<p>Morning light helps set everyone’s body clock, from kids to grandparents.</p>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> Open the curtains together first thing and look at the sky.</li>
+<li><strong>Comfortable step</strong> Sit on a porch, balcony or by a window and watch the sky change for 10 minutes.</li>
+<li><strong>Extended step</strong> Plan a sunrise morning outdoors with a warm drink and a blanket.</li>
+</ul>
+</div>
+<p>Never look directly at the sun. Look at the colors in the clouds, the light on the trees, the shadows on the ground.</p>
+<p><strong>Talk about it:</strong> What colors do you see? What did mornings look like when Grandma or Grandpa was little?</p>
+<h3 id="make-a-rainbow-meal">2 · Make a rainbow meal</h3>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> Name every color on the table at your next meal.</li>
+<li><strong>Comfortable step</strong> Make a rainbow snack plate together: something red, orange, yellow, green and purple.</li>
+<li><strong>Extended step</strong> Cook a family recipe together. Older hands teach; younger hands wash, stir and taste.</li>
+</ul>
+</div>
+<p><strong>Seated jobs:</strong> washing vegetables, tearing lettuce, stirring, setting the table, reading the recipe out loud.</p>
+<p><strong>Talk about it:</strong> What food did you love as a kid? Is there a dish from our family’s history we could make?</p>
+<p>Keep food talk about color, flavor and fun, never about “good” or “bad” bodies. If anyone has trouble swallowing, serve only the textures their speech-language pathologist recommends, and check for allergies before cooking together.</p>
+<h3 id="a-short-walk-or-nature-while-seated">3 · A short walk, or nature while seated</h3>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> Sit by an open window and listen for three sounds outside.</li>
+<li><strong>Comfortable step</strong> A slow walk or roll around the block, matched to the slowest hiker.</li>
+<li><strong>Extended step</strong> Visit a park. Some walk the path, some sit on the bench and watch birds. Meet back to share what everyone saw.</li>
+</ul>
+</div>
+<p><strong>Nature scavenger list:</strong> a bird, a leaf with jagged edges, something yellow, a cloud shaped like an animal, a sound you cannot see.</p>
+<h3 id="listen-to-a-guided-meditation-or-music">4 · Listen to a guided meditation or music</h3>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> One song with eyes open or closed, everyone’s choice.</li>
+<li><strong>Comfortable step</strong> Listen to a track from the Nervous System Hike playlist together, sitting or lying down.</li>
+<li><strong>Extended step</strong> Take turns picking calming music every evening for a week.</li>
+</ul>
+</div>
+<h3 id="share-something-you-are-grateful-for">5 · Share something you are grateful for</h3>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> At dinner, everyone names one good thing from today. Passing is allowed.</li>
+<li><strong>Comfortable step</strong> Start a gratitude jar. Drop in a note whenever something good happens.</li>
+<li><strong>Extended step</strong> Read the jar together at the end of the month.</li>
+</ul>
+</div>
+<h3 id="learn-one-body-fact">6 · Learn one body fact</h3>
+<p>Take turns reading a fact card (next page) out loud. The reader teaches it. Bonus: act it out.</p>
+<h3 id="practice-gentle-breathing">7 · Practice gentle breathing</h3>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> One slow breath together. Breathe in, then a long, slow breath out.</li>
+<li><strong>Comfortable step</strong> Five “belly balloon” breaths side by side. Kids can rest a stuffed animal on their bellies.</li>
+<li><strong>Extended step</strong> Three minutes of in-for-4, out-for-6 at bedtime. Anyone who wants a shorter count can use 2 in, 3 out.</li>
+</ul>
+</div>
+<p>No breath holding, no fast breathing, no contests.</p>
+<h3 id="celebrate-one-small-accomplishment">8 · Celebrate one small accomplishment</h3>
+<div class="box tryit"><p class="box-title">Together</p>
+<ul>
+<li><strong>Minimum step</strong> Tell someone one thing you did today that you are proud of.</li>
+<li><strong>Comfortable step</strong> High-fives (or a gentle hand squeeze) for everyone’s step, big or small.</li>
+<li><strong>Extended step</strong> Make a family “hike map” on the fridge and add a sticker for every shared activity. Count the activities you did together, not any one person’s score.</li>
+</ul>
+</div>
+<div class="pb"></div>
+<h2 id="body-fact-cards">Body fact cards</h2>
+<p>Cut along the lines. Read one at dinner, in the car, or at a visit.</p>
+<table>
+
+<tbody>
+<tr class="odd">
+<td><strong>Power plants.</strong> Most of your cells have tiny power plants called mitochondria that turn food and oxygen into energy.</td>
+<td><strong>Brain energy.</strong> In grown-ups the brain uses about one fifth of the body’s energy at rest. In kids it uses even more.</td>
+</tr>
+<tr class="even">
+<td><strong>Body clock.</strong> Special cells in your eyes tell your brain what time of day it is, using light.</td>
+<td><strong>Night signal.</strong> Your body makes more melatonin in the dark. It tells your body “it is night.”</td>
+</tr>
+<tr class="odd">
+<td><strong>Breath messenger.</strong> Carbon dioxide helps your blood drop off oxygen where muscles need it.</td>
+<td><strong>Heart and breath.</strong> Your heart speeds up a little when you breathe in and slows a little when you breathe out.</td>
+</tr>
+<tr class="even">
+<td><strong>Muscle sponge.</strong> Working muscles soak up sugar from the blood to use as fuel.</td>
+<td><strong>Use it and keep it.</strong> Moving often helps your cells build more power plants.</td>
+</tr>
+<tr class="odd">
+<td><strong>Gut talk.</strong> Your gut and your brain send messages to each other.</td>
+<td><strong>Sleep crew.</strong> While you sleep, your brain sorts and saves what you learned today.</td>
+</tr>
+<tr class="even">
+<td><strong>Practice changes brains.</strong> Every time you practice something, your brain gets better at it.</td>
+<td><strong>Falls.</strong> For older adults, balance and strength exercise reduces falls by about a quarter.</td>
+</tr>
+</tbody>
+</table>
+<div class="pb"></div>
+<h2 id="conversation-starters">Conversation starters</h2>
+<p>Use these on walks, car rides, at meals or at bedtime.</p>
+<ul>
+<li>What makes you feel calm?</li>
+<li>What is your favorite place outside, and why?</li>
+<li>What is something your body did today that you are thankful for?</li>
+<li>When you were my age, what did you do for fun outside?</li>
+<li>What is a food that reminds you of someone you love?</li>
+<li>What is something hard you did once that you are proud of?</li>
+<li>If our family had a motto for our hike, what would it be?</li>
+</ul>
+<h2 id="for-caregivers-and-care-homes">For caregivers and care homes</h2>
+<ul>
+<li>Bring the activity to the person: a plant on the tray table, music at the bedside, sunlight through a moved chair.</li>
+<li>Short and often beats long and rare.</li>
+<li>Let the person lead. Offer choices: “Window or porch today?”</li>
+<li>Grandchildren can visit by video and do a breathing practice or body fact together.</li>
+<li>Count connection, not completion.</li>
+</ul>
+<h2 id="our-family-hike-page">Our family hike page</h2>
+<p>Who hiked with us this week:</p>
+<div class="lines"><div></div><div></div></div>
+<p>Our favorite shared moment:</p>
+<div class="lines"><div></div><div></div><div></div></div>
+<p>Something we want to try next:</p>
+<div class="lines"><div></div><div></div></div>
+<div class="trackerwrap"><table class="tracker">
+<thead>
+<tr class="header">
+<th>Activity</th>
+<th>Who joined</th>
+<th>How it felt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sunrise or sunset</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Rainbow meal</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Walk or seated nature</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Music or meditation</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Gratitude</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Body fact</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Gentle breathing</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Celebration</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="when-to-get-help">When to get help</h2>
+<p>Call 911 (or your local emergency number) for chest pain, stroke signs, trouble breathing, a fall with injury, or if anyone is in immediate danger. In the U.S., call or text 988 for mental health crisis support.</p>
+<div class="qr"><div><img src="data:image/png;base64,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" alt="QR code for The book"><b>The book</b><br>www.amazon.com/dp/B0HPHT1LFN</div><div><img src="data:image/png;base64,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" alt="QR code for The app"><b>The app</b><br>thenervoussystemhike.com</div><div><img src="data:image/png;base64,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" alt="QR code for Meditation &amp; breathwork"><b>Meditation &amp; breathwork</b><br>music.youtube.com/playlist?list=PLe9g_e8Couco</div></div>
+<section class="closing"><h2>Your hike is yours.</h2>
+<p>It doesn’t matter how fast you move, how far you travel or how your journey compares to someone else’s.</p>
+<p>Some days, your hike may be a walk through the mountains. Other days, it may be getting out of bed, opening a window, taking a peaceful breath or nourishing your body.</p>
+<p>Some days, your most meaningful step may be allowing yourself to rest.</p>
+<p><strong>All of those moments matter.</strong></p>
+<p>Start where you are.<br>Use what you have.<br>Honor what your body is telling you.</p>
+<p><strong>One breath. One choice. One step at a time.</strong></p>
+<p class="sign">Welcome to The Nervous System Hike.</p></section>
+</main></body></html>
